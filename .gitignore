@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+config.json
+dist/
+skill/nse-options-agent/scripts/nse_options_agent/
+skill/nse-options-agent/samples/
+skill/nse-options-agent/references/
+skill/nse-options-agent/config.example.json
+.pytest_cache/

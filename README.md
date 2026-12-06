@@ -1,0 +1,173 @@
+# NSE Options Agent: when to buy, when to sell
+
+An agent for **NSE index and stock options** (NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY, F&O stocks). It answers two questions:
+
+1. **"Should I trade now, and what?"** The answer is BUY CE, BUY PE, a defined-risk spread, or **WAIT**. Each trade comes with exact strikes, lots, max loss in ₹, stop-loss, target and exit rules.
+2. **"Should I exit my position?"** The answer is EXIT, BOOK PARTIAL or HOLD, with the reason and a trailing stop.
+
+It **never places orders**. You read the signal and place the order yourself in your broker app.
+
+```
+>>> TRADE: Bull Call Spread (buy CE, sell higher CE)
+    BUY  1 lot NIFTY 26200 CE @ ~174.31
+    SELL 1 lot NIFTY 26500 CE @ ~61.01
+    Net debit (you pay): 113.30 per unit  = Rs 7,364 total
+    Max loss Rs 7,364 | Max profit Rs 12,136 | Breakeven 26,313
+  WHEN TO EXIT:
+    - Exit if spread value falls to 56.65 (half the debit)
+    - Book profit when spread value reaches 225.32 (60% of max profit)
+WHY (each analyst, -1 bearish .. +1 bullish):
+    trend     +1.00  price 26080 vs EMA20 25704 / EMA50 25143; Supertrend up; RSI 64; ADX 35
+    fresh_oi  +1.00  puts being written (+415,405) while calls unwind (-8,736)
+    ...
+```
+*(from `python -m nse_options_agent --capital 300000 demo`, on synthetic sample data)*
+
+---
+
+## Skill or bot? Both, built on one engine
+
+| Part | What it is | Use it for |
+|---|---|---|
+| **Engine** (`nse_options_agent/`) | Python rules. Same input always gives the same answer. Testable. | The brain |
+| **Claude skill** (`skill/nse-options-agent`) | Claude runs the engine, adds a quick news/event check and explains in Hinglish | On-demand: "NIFTY mein aaj kya karu?", "mera 26200 CE exit karu?", or upload an NSE option-chain CSV |
+| **Telegram bot** (`python -m nse_options_agent bot`) | Scheduled scans (09:30, 11:30, 13:30, 14:45), alerts, paper trades | Hands-free alerts on your phone or PC during market hours |
+
+**Recommendation:** start with the **skill** plus **paper trading**. Add the bot once you trust the signals.
+
+Why not a fully automatic bot that places orders?
+- Since **1 April 2026**, SEBI's retail algo rules require automated API orders to come from a broker-registered algo, a whitelisted static IP, and an exchange algo-ID.
+- Unofficial web-API trading (the way the DEV_14 repo trades on Groww) is fragile and risky.
+- So the bot alerts and you click.
+
+---
+
+## How it decides (short version; full rules in [docs/how-it-decides.md](docs/how-it-decides.md))
+
+1. **Six analysts score −1 to +1:**
+   - trend: EMA, Supertrend, RSI, ADX
+   - PCR
+   - fresh OI near ATM
+   - OI build-up: long build-up, short covering, writing, unwinding
+   - position inside the OI support/resistance walls
+   - max pain, only in the last 3 days
+
+   Their weighted score gives **BULLISH / BEARISH / NEUTRAL** plus a confidence. Below 60 confidence the answer is WAIT.
+2. **Volatility regime** (India VIX IV-rank, or ATM IV vs realised volatility) decides **buy options when IV is cheap, sell defined-risk spreads when IV is expensive**. Neutral with high IV gives an iron condor. Neutral with low or normal IV gives WAIT.
+3. **Risk layer** (cannot be overridden):
+   - Lots are sized so a stop-out costs at most 2% of capital.
+   - No naked selling.
+   - No buying with fewer than 2 days to expiry.
+   - No selling into RBI/Budget event days.
+   - Liquidity checks.
+   - Realistic fills (bid/ask) and Indian charges, including STT of 0.15% from Apr 2026.
+4. **Exits:**
+   - Bought options: −30% stop, book half at 1:2, then trail.
+   - Debit spreads: stop at half the debit, target at 60% of max profit.
+   - Credit spreads: book at 50% of credit, stop at 2× credit, exit if a short strike is crossed.
+   - Everything: exit if the view flips or expiry is close.
+
+---
+
+## Install and run (on your own PC or phone; NSE blocks most cloud servers)
+
+```bash
+pip install -r requirements.txt          # requests, yfinance (optional), pytest
+python -m nse_options_agent demo         # sample data, works offline
+```
+
+```bash
+# Live (NSE website + Yahoo history/VIX):
+python -m nse_options_agent --capital 200000 signal NIFTY
+python -m nse_options_agent --capital 200000 --style buyer_only signal BANKNIFTY
+```
+
+```bash
+# From the CSV you download at nseindia.com → Option Chain → Download (.csv):
+python -m nse_options_agent signal NIFTY --csv option-chain.csv --expiry 2026-12-15 --spot 26150
+```
+
+```bash
+# When to sell / exit:
+python -m nse_options_agent review NIFTY --position "BUY 26200 CE @ 140 x 1"
+python -m nse_options_agent review NIFTY --position "SELL 25900 PE @ 80 x 1; BUY 25700 PE @ 35 x 1"
+```
+
+```bash
+# Paper trading: test for 3-4 weeks before real money
+python -m nse_options_agent signal NIFTY --paper        # logs the trade if the decision is TRADE
+python -m nse_options_agent paper mark NIFTY            # checks exits, closes trades that hit a rule
+python -m nse_options_agent paper stats                 # win rate, profit factor, P&L by strategy
+```
+
+On an Android phone you can use Termux (`pkg install python`) and the same commands.
+
+### Settings
+
+Copy `config.example.json` to `config.json` and set:
+- capital and risk %
+- `style` (`auto` or `buyer_only`)
+- `event_dates` (RBI policy, Budget, results days)
+- thresholds and fees
+
+**Lot sizes** (NIFTY 65, BANKNIFTY 30, FINNIFTY 60, MIDCPNIFTY 120, from the Jan 2026 series) and **Tuesday expiries** are built in. Re-check them against NSE circulars when they change. Add F&O stocks under `symbols`.
+
+### Telegram bot
+
+1. Create a bot with @BotFather.
+2. Get your chat id.
+3. Set the variables and start the bot:
+
+```bash
+export TELEGRAM_BOT_TOKEN=...   TELEGRAM_CHAT_ID=...
+```
+
+```bash
+python -m nse_options_agent bot            # runs all day; alerts at telegram.alert_times on weekdays
+```
+
+```bash
+python -m nse_options_agent bot --once     # one scan now (prints to screen if no token is set)
+```
+
+Telegram commands: `/signal NIFTY`, `/review NIFTY BUY 26200 CE @ 140 x 1`, `/paper`, `/stats`, `/help`. Messages from other chats are ignored.
+
+### Claude skill
+
+```bash
+./build_skill.sh     # creates dist/nse-options-agent.zip with the engine, samples and rules inside
+```
+
+Upload the zip in Claude: Settings → Capabilities → Skills. Then ask in plain words or upload an option-chain CSV.
+
+---
+
+## Research: what existing repos do, and what was taken from each
+
+| Repo | How it's built | Used here |
+|---|---|---|
+| [TauricResearch/TradingAgents](https://github.com/tauricresearch/tradingagents) | TypeScript CLI. A lead agent plus Equity/Macro/Quant/Risk specialist agents, with sourced numbers. Research only. | Separate "analysts" combined into one decision. Explain every number. |
+| [lshariprasad/Stock-Trading-Agent](https://github.com/lshariprasad/Stock-Trading-Agent) (DEV_14) | Python and Telegram. 4 LLMs vote. Auto-trades on Groww through an unofficial web API. Equity only. | Telegram alerts, hard capital-protection rules, retail focus. **Not** the unofficial-API auto-trading or LLM voting. |
+| [VarunS2002/Python-NSE-Option-Chain-Analyzer](https://github.com/VarunS2002/Python-NSE-Option-Chain-Analyzer) | Tkinter app. Cookies, then `option-chain-contract-info`, then `option-chain-v3`. PCR, OI boundaries. | NSE live-data flow and v3 endpoints. Max call/put OI as resistance/support. |
+| [BennyThadikaran/NseIndiaApi](https://github.com/BennyThadikaran/NseIndiaApi) | Python NSE library. v3 option chain, max pain (prefix sums), VIX history. Notes NSE's move to `nseindia.in`. | Both domains tried. JSON format. VIX history endpoint. |
+| [marketcalls/openalgo](https://github.com/marketcalls/openalgo) and [openalgo-skills](https://github.com/marketcalls/openalgo-skills) | Broker-agnostic Indian platform. **Black-76 on the synthetic future**, GEX, OI tracker, Indian fee table. Skill packaging. Static-IP note. | Black-76 Greeks/IV on the forward. Gamma exposure. Fees model. Skill layout. |
+| [marketcalls/Agentic-Trader](https://github.com/marketcalls/Agentic-Trader) | One LLM agent with tools (OpenAI Agents SDK). Market orders on NSE equities. | Lesson: keep the decision in deterministic code. The LLM explains. |
+| [virattt/ai-hedge-fund](https://github.com/virattt/ai-hedge-fund) | Analysts, then portfolio construction, then a **risk model with hard limits**, then a paper/sim broker, then a ledger. | Hard risk limits. Paper journal before live trading. |
+
+**The gap this fills:** none of the repos above combines an NSE options chain reading with trend and IV regime, a strategy choice, exits and position sizing in one tested tool.
+
+---
+
+## Honest limits
+
+- **Not backtested on real history yet.** The 25 tests use synthetic chains to check that each rule does what it says. They don't prove the rules make money. Use paper mode and `paper stats` to find out on real markets first.
+- **Live NSE data could not be tested from the build machine** (a cloud server; NSE blocks those). The code follows the current v3 flow used by two maintained libraries, but NSE changes it often. The CSV route always works.
+- Bank Nifty and other indices use NIFTY's India VIX as the volatility gauge.
+- OI data from NSE updates roughly every 3 minutes and lags during fast moves.
+- Educational tool, **not SEBI-registered investment advice**. SEBI's studies found about 9 in 10 individual F&O traders lose money.
+
+## Run the tests
+
+```bash
+python -m pytest -q tests
+```

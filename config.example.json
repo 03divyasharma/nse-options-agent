@@ -1,0 +1,67 @@
+{
+  "_comment": "Copy to config.json and edit. Lot sizes/strike steps for indices are built in; add F&O stocks under symbols, e.g. RELIANCE.",
+  "capital": 100000,
+  "risk_per_trade_pct": 2.0,
+  "max_premium_pct": 20.0,
+  "max_lots": 10,
+  "style": "auto",
+  "allow_naked_selling": false,
+  "min_confidence": 60,
+  "view_threshold": 0.2,
+  "near_atm_strikes": 6,
+  "iv_rank_low": 30,
+  "iv_rank_high": 60,
+  "vix_low": 13.0,
+  "vix_high": 18.0,
+  "vix_extreme": 25.0,
+  "min_dte_buy": 2,
+  "min_dte_sell": 1,
+  "long_sl_pct": 30.0,
+  "long_rr": 2.0,
+  "debit_spread_sl_pct": 50.0,
+  "debit_spread_tp_pct": 60.0,
+  "credit_tp_pct": 50.0,
+  "credit_sl_mult": 2.0,
+  "spread_width_strikes": 4,
+  "min_oi": 500,
+  "max_spread_pct": 5.0,
+  "event_dates": [
+    "2026-12-31"
+  ],
+  "fees": {
+    "brokerage_per_order": 20.0,
+    "stt_sell_pct": 0.15,
+    "exchange_txn_pct": 0.03503,
+    "sebi_pct": 0.0001,
+    "stamp_buy_pct": 0.003,
+    "gst_pct": 18.0
+  },
+  "risk_free_rate": 6.5,
+  "symbols": {
+    "RELIANCE": {
+      "lot_size": 500,
+      "strike_step": 10
+    }
+  },
+  "data_dir": "~/.nse-options-agent",
+  "nse_domains": [
+    "https://www.nseindia.com",
+    "https://www.nseindia.in"
+  ],
+  "telegram": {
+    "token_env": "TELEGRAM_BOT_TOKEN",
+    "chat_id_env": "TELEGRAM_CHAT_ID",
+    "watchlist": [
+      "NIFTY",
+      "BANKNIFTY"
+    ],
+    "alert_times": [
+      "09:30",
+      "11:30",
+      "13:30",
+      "14:45"
+    ],
+    "send_wait_signals": false,
+    "auto_paper": true
+  }
+}
