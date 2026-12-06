@@ -1,6 +1,8 @@
 """Command line.
 
-  python -m nse_options_agent signal NIFTY                    # live NSE data
+  python -m nse_options_agent setup           # one time: capital, Groww API keys, Telegram
+  python -m nse_options_agent start           # dashboard + autopilot (fully automatic)
+  python -m nse_options_agent signal NIFTY                    # one signal now, data fetched automatically
   python -m nse_options_agent signal NIFTY --csv chain.csv --expiry 2026-12-08 --spot 26150
   python -m nse_options_agent review NIFTY --position "BUY 26200 CE @ 140 x 1"
   python -m nse_options_agent paper list|stats|mark NIFTY
@@ -47,7 +49,7 @@ def main(argv=None):
     from .data_nse import NSEError
     try:
         return _main(argv)
-    except (NSEError, ValueError, FileNotFoundError) as e:
+    except (NSEError, ValueError, FileNotFoundError, RuntimeError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1
 
@@ -79,7 +81,10 @@ def _main(argv=None):
 
     sub.add_parser("demo", help="run on bundled sample data")
 
-    u = sub.add_parser("ui", help="open the web dashboard (local only)")
+    sub.add_parser("setup", help="one-time setup: capital, risk, Groww API keys, Telegram")
+
+    u = sub.add_parser("start", aliases=["ui"], help="dashboard + autopilot (local only)")
+    u.add_argument("--demo", action="store_true", help="run on bundled sample data (no internet, no keys)")
     u.add_argument("--port", type=int, default=8765)
     u.add_argument("--host", default="127.0.0.1", help="keep 127.0.0.1 unless you know why")
     u.add_argument("--no-browser", action="store_true")
@@ -138,12 +143,16 @@ def _main(argv=None):
         from .bot import run_bot
         return run_bot(cfg, once=args.once)
 
-    if args.cmd == "ui":
+    if args.cmd in ("start", "ui"):
         from .web import export_preview, serve
         if args.export_preview:
             print("Wrote", export_preview(cfg, args.export_preview))
             return 0
-        return serve(cfg, args.host, args.port, open_browser=not args.no_browser)
+        return serve(cfg, args.host, args.port, open_browser=not args.no_browser, demo=args.demo)
+
+    if args.cmd == "setup":
+        from .setup_wizard import run_setup
+        return run_setup(cfg)
 
     if args.cmd == "demo":
         kw = dict(csv=os.path.join(SAMPLES, "NIFTY_option_chain_sample.csv"), expiry="2026-12-15",

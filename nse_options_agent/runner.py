@@ -30,7 +30,7 @@ def _to_date(x) -> Optional[date]:
 
 def load_chain(cfg: dict, symbol: str, *, csv: Optional[str] = None, json_path: Optional[str] = None,
                expiry=None, spot: Optional[float] = None, now: Optional[datetime] = None,
-               client: Optional[NSEClient] = None) -> tuple[OptionChain, list[str]]:
+               clients: Optional[dict] = None) -> tuple[OptionChain, list[str]]:
     now = now or ist_now()
     expiry = _to_date(expiry)
     notes: list[str] = []
@@ -45,14 +45,9 @@ def load_chain(cfg: dict, symbol: str, *, csv: Optional[str] = None, json_path: 
         if spot:
             ch.spot = spot
     else:
-        client = client or NSEClient(cfg["nse_domains"], cache_dir=os.path.join(data_dir(cfg), "chains"))
-        if not expiry:
-            exps = client.expiries(symbol)
-            ok = [e for e in exps if analytics.time_to_expiry(e, now)[1] >= cfg["min_dte_buy"]]
-            expiry = ok[0] if ok else exps[0]
-            if exps and expiry != exps[0]:
-                notes.append(f"Skipped nearest expiry {exps[0]} (< {cfg['min_dte_buy']} days left); using {expiry}.")
-        ch = client.chain(symbol, expiry, is_index=spec["is_index"])
+        from .autodata import auto_chain
+        ch, extra = auto_chain(cfg, symbol, now, expiry=expiry, clients=clients)
+        notes += extra
     if len(ch.rows) < 5:
         raise ValueError(f"Option chain has only {len(ch.rows)} strike(s) - data incomplete, cannot analyse.")
     if not ch.spot:
@@ -81,11 +76,11 @@ def load_context(cfg: dict, symbol: str, *, history_csv: Optional[str] = None, v
 
 def run_signal(cfg: dict, symbol: str, *, csv=None, json_path=None, expiry=None, spot=None,
                history_csv=None, vix_csv=None, now: Optional[datetime] = None, offline=False,
-               log: bool = True) -> dict:
+               log: bool = True, clients: Optional[dict] = None) -> dict:
     now = now or ist_now()
     symbol = symbol.upper()
     spec = symbol_spec(cfg, symbol)
-    ch, n1 = load_chain(cfg, symbol, csv=csv, json_path=json_path, expiry=expiry, spot=spot, now=now)
+    ch, n1 = load_chain(cfg, symbol, csv=csv, json_path=json_path, expiry=expiry, spot=spot, now=now, clients=clients)
     trend, vix, n2 = load_context(cfg, symbol, history_csv=history_csv, vix_csv=vix_csv, offline=offline)
     a = analytics.analyse_chain(ch, now, cfg, spec["lot_size"])
     sig = engine.make_signal(ch, a, trend, vix, cfg, spec["lot_size"], now, notes=n1)

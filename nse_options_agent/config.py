@@ -82,17 +82,25 @@ DEFAULTS: dict[str, Any] = {
     "symbols": {},                    # overrides for INDEX_SPECS, e.g. {"NIFTY": {"lot_size": 75}}
     "data_dir": "~/.nse-options-agent",
 
+    # Where option-chain data comes from, tried in this order (no files needed).
+    # groww = official Groww Trade API (needs its Live Data subscription), nse = NSE website.
+    "data_sources": ["groww", "nse"],
+
+    # Autopilot: scans the watchlist on its own during market hours.
+    "autopilot": {
+        "enabled": True,
+        "watchlist": ["NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNIFTY"],
+        "interval_min": 5,
+        "start": "09:20",
+        "end": "15:25",
+        "auto_paper": True,           # log every TRADE signal as a paper trade and close it on exit rules
+    },
+
     # NSE website. NSE has been moving between .com and .in; both are tried.
     "nse_domains": ["https://www.nseindia.com", "https://www.nseindia.in"],
 
-    # Telegram alert bot (signals only, never places orders)
-    "telegram": {
-        "token_env": "TELEGRAM_BOT_TOKEN",
-        "chat_id_env": "TELEGRAM_CHAT_ID",
-        "watchlist": ["NIFTY", "BANKNIFTY"],
-        "alert_times": ["09:30", "11:30", "13:30", "14:45"],
-        "send_wait_signals": False,
-    },
+    # Telegram alerts: keys go in secrets.json via `setup` (or env vars
+    # TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID). The autopilot decides when to alert.
 }
 
 
@@ -138,3 +146,42 @@ def data_dir(cfg: dict) -> str:
     d = os.path.expanduser(cfg.get("data_dir", "~/.nse-options-agent"))
     os.makedirs(d, exist_ok=True)
     return d
+
+
+SECRET_KEYS = ("GROWW_TOTP_KEY", "GROWW_TOTP_SECRET", "GROWW_ACCESS_TOKEN", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")
+
+
+def secrets_path(cfg: dict) -> str:
+    return os.path.join(data_dir(cfg), "secrets.json")
+
+
+def load_secrets(cfg: dict) -> dict:
+    """Environment variables win over ~/.nse-options-agent/secrets.json (written by `setup`)."""
+    out = {}
+    try:
+        with open(secrets_path(cfg), encoding="utf-8") as f:
+            out.update({k: v for k, v in json.load(f).items() if v})
+    except (OSError, ValueError):
+        pass
+    for k in SECRET_KEYS:
+        if os.environ.get(k):
+            out[k] = os.environ[k]
+    return out
+
+
+def save_secrets(cfg: dict, values: dict) -> str:
+    cur = {}
+    try:
+        with open(secrets_path(cfg), encoding="utf-8") as f:
+            cur = json.load(f)
+    except (OSError, ValueError):
+        pass
+    cur.update({k: v for k, v in values.items() if v})
+    p = secrets_path(cfg)
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(cur, f, indent=2)
+    try:
+        os.chmod(p, 0o600)
+    except OSError:
+        pass
+    return p

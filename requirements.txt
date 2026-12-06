@@ -1,4 +1,4 @@
 # Core analysis needs nothing beyond the Python standard library.
-requests>=2.31      # live NSE option chain + Telegram
+requests>=2.31      # live data (Groww API / NSE) + Telegram
 yfinance>=0.2.40    # optional: daily price history and India VIX
 pytest>=7           # tests

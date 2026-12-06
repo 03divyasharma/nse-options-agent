@@ -253,35 +253,136 @@ def test_cli_demo_and_json(capsys):
     assert data["symbol"] == "NIFTY" and "view" in data
 
 
-def test_web_api_and_preview(cfg, tmp_path):
+def test_web_dashboard_demo_and_preview(cfg, tmp_path):
     import json
     import threading
     import urllib.request
     from http.server import ThreadingHTTPServer
-    from nse_options_agent.web import export_preview, make_handler
-    srv = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(cfg))
+    from nse_options_agent.web import Desk, export_preview, make_handler
+    desk = Desk(cfg, demo=True)
+    desk.pilot.cycle()
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(desk))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{srv.server_address[1]}"
 
-    def post(path, body):
-        req = urllib.request.Request(base + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    def post(path, body, headers=None):
+        h = {"Content-Type": "application/json"}
+        h.update(headers or {})
+        req = urllib.request.Request(base + path, json.dumps(body).encode(), h)
         try:
             return json.loads(urllib.request.urlopen(req).read())
         except urllib.error.HTTPError as e:
             return json.loads(e.read())
     try:
         assert b"NSE options desk" in urllib.request.urlopen(base + "/").read()
-        sig = post("/api/signal", {"source": "demo", "capital": 300000})
-        assert sig["decision"] == "TRADE" and len(sig["chain_rows"]) > 20
-        csv_text = open(os.path.join(SAMPLES, "NIFTY_option_chain_sample.csv")).read()
-        up = post("/api/signal", {"source": "csv", "file_text": csv_text, "expiry": "2026-12-15", "offline": True})
-        assert up["symbol"] == "NIFTY" and "view" in up
-        assert "expiry" in post("/api/signal", {"source": "csv", "file_text": csv_text})["error"]
-        rev = post("/api/review", {"source": "demo", "position": "BUY 26200 CE @ 300 x 1"})
+        st = json.loads(urllib.request.urlopen(base + "/api/state").read())
+        assert st["watchlist"] == ["NIFTY", "BANKNIFTY"]
+        by = {x["symbol"]: x for x in st["signals"]}
+        assert by["NIFTY"]["decision"] == "TRADE" and len(by["NIFTY"]["chain_rows"]) > 20
+        assert by["BANKNIFTY"]["decision"] == "WAIT"
+        assert st["paper"]["open"][0]["symbol"] == "NIFTY"            # opened automatically
+        assert any(e["kind"] == "trade" for e in st["events"])
+        rev = post("/api/review", {"symbol": "NIFTY", "position": "BUY 26200 CE @ 300 x 1"})
         assert rev["review"]["action"] == "EXIT"
-        assert post("/api/paper/open", {"source": "demo", "capital": 300000})["trade"]["id"] == "P0001"
+        st2 = post("/api/settings", {"capital": 250000, "interval_min": 3})
+        assert st2["settings"]["capital"] == 250000 and st2["settings"]["interval_min"] == 3
+        assert "Demo" in post("/api/setup", {"GROWW_TOTP_KEY": "x"})["error"]
+        assert post("/api/refresh", {}, {"Origin": "https://evil.example"})["error"] == "forbidden"
     finally:
         srv.shutdown()
     out = export_preview(cfg, str(tmp_path / "p.html"))
     html = open(out).read()
     assert "window.DEMO = {" in html and "</script>" in html
+
+
+# ------------------------------------------------------------- automatic data
+def test_totp_matches_rfc6238():
+    import base64
+    from nse_options_agent.data_groww import totp_now
+    secret = base64.b32encode(b"12345678901234567890").decode()
+    assert totp_now(secret, at=59, digits=8) == "94287082"
+    assert totp_now(secret, at=1111111109, digits=8) == "07081804"
+
+
+def test_groww_parser_tolerates_schema():
+    from datetime import date
+    from nse_options_agent.data_groww import parse_chain
+    resp = {"status": "SUCCESS", "payload": {"underlying_ltp": 26150.5, "strikes": {
+        str(k): {"CE": {"ltp": 100 + i, "open_interest": 5000, "previous_open_interest": 4000, "volume": 9,
+                        "greeks": {"iv": 0.12}, "bid_price": 99, "ask_price": 101},
+                 "PE": {"last_price": 90, "oi": 7000, "day_change": -2}}
+        for i, k in enumerate(range(25900, 26450, 50))}}}
+    ch = parse_chain(resp, "nifty", date(2026, 12, 15))
+    assert ch.symbol == "NIFTY" and ch.spot == 26150.5 and len(ch.rows) == 11
+    r = ch.row(26000)
+    assert r.ce.chg_oi == 1000 and abs(r.ce.iv - 12) < 1e-9 and r.ce.bid == 99 and r.pe.oi == 7000 and r.pe.change == -2
+
+
+class FakeSource:
+    def __init__(self, chain=None, fail=None):
+        self.ch, self.fail, self.calls = chain, fail, 0
+
+    def expiries(self, symbol, today=None):
+        if self.fail:
+            raise RuntimeError(self.fail)
+        return [self.ch.expiry]
+
+    def chain(self, symbol, expiry, is_index=True):
+        self.calls += 1
+        return self.ch
+
+
+def test_auto_chain_falls_back_and_fills_oi_change(cfg):
+    from datetime import timedelta
+    from nse_options_agent.autodata import auto_chain
+    cfg["data_sources"] = ["groww", "nse"]
+    ch = make_chain()
+    for r in ch.rows:                     # source without change-in-OI
+        r.ce.chg_oi = r.pe.chg_oi = 0
+        r.ce.change = r.pe.change = 0
+    got, notes = auto_chain(cfg, "NIFTY", NOW, clients={"groww": FakeSource(fail="403 no subscription"),
+                                                        "nse": FakeSource(ch)})
+    assert got is ch and any("groww" in n for n in notes) and any("first snapshot" in n for n in notes)
+    ch2 = make_chain()
+    for r in ch2.rows:
+        r.ce.chg_oi = r.pe.chg_oi = 0
+        r.ce.change = r.pe.change = 0
+        r.pe.oi += 1000
+    got2, notes2 = auto_chain(cfg, "NIFTY", NOW + timedelta(minutes=5), clients={"nse": FakeSource(ch2)})
+    assert got2.rows[10].pe.chg_oi == 1000 and any("snapshot" in n for n in notes2)
+    # both live sources down -> last good copy, clearly marked stale
+    dead = {"groww": FakeSource(fail="down"), "nse": FakeSource(fail="blocked")}
+    stale, n3 = auto_chain(cfg, "NIFTY", NOW + timedelta(minutes=10), clients=dead)
+    assert stale.source.startswith("STALE") and any("last good copy" in n for n in n3)
+    cfg["data_dir"] = cfg["data_dir"] + "/empty"
+    with pytest.raises(RuntimeError):
+        auto_chain(cfg, "NIFTY", NOW, clients=dead)
+
+
+def test_autopilot_opens_and_closes_paper_trades(cfg):
+    from datetime import timedelta
+    from nse_options_agent.autopilot import Autopilot, in_session
+    from nse_options_agent.demo import DEMO_NOW, DemoSource, demo_kw
+    cfg["autopilot"]["watchlist"] = ["NIFTY"]
+    sent = []
+    src = DemoSource()
+    pilot = Autopilot(cfg, clients={"nse": src}, notify=lambda c, t: sent.append(t), clock=lambda: DEMO_NOW,
+                      extra_kw=demo_kw)
+    cfg["data_sources"] = ["nse"]
+    st = pilot.cycle(DEMO_NOW)
+    assert st["signals"][0]["decision"] == "TRADE"
+    opened = journal.open_trades(cfg["data_dir"], "NIFTY")
+    assert len(opened) == 1 and len(sent) == 1
+    pilot.cycle(DEMO_NOW + timedelta(minutes=5))           # same signal: no duplicate trade or alert
+    assert len(journal.open_trades(cfg["data_dir"], "NIFTY")) == 1 and len(sent) == 1
+    # market crashes: spot far below -> the bull trade must be closed by itself
+    crash = make_chain(spot=25300, put_wall=25000, call_wall=25500, fresh="calls", day_move="down")
+
+    class Crash(DemoSource):
+        def chain(self, symbol, expiry, is_index=True):
+            return crash
+    pilot.clients = {"nse": Crash()}
+    pilot.cycle(DEMO_NOW + timedelta(minutes=10))
+    assert not journal.open_trades(cfg["data_dir"], "NIFTY")
+    assert any(e["kind"] == "exit" for e in pilot.events) and any("CLOSED" in t for t in sent)
+    assert in_session(cfg, datetime(2026, 12, 7, 10, 0)) and not in_session(cfg, datetime(2026, 12, 6, 10, 0))

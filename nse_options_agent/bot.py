@@ -1,4 +1,4 @@
-"""Telegram ALERT bot: scheduled scans + on-demand commands.
+"""Telegram ALERT bot: the autopilot's scans pushed to your phone, plus commands.
 
 It NEVER places orders. You read the alert and decide; place the order
 yourself in your broker app. (SEBI's retail-algo rules from 1 Apr 2026 need
@@ -16,16 +16,15 @@ from __future__ import annotations
 import os
 import time
 import traceback
-from datetime import datetime
 
 from . import journal, report
-from .config import data_dir
+from .config import data_dir, load_secrets
 from .runner import ist_now, run_review, run_signal
 
 
 def _tg(cfg):
-    t = cfg["telegram"]
-    return os.environ.get(t["token_env"], ""), os.environ.get(t["chat_id_env"], "")
+    s = load_secrets(cfg)
+    return s.get("TELEGRAM_BOT_TOKEN", ""), s.get("TELEGRAM_CHAT_ID", "")
 
 
 def send(cfg: dict, text: str) -> bool:
@@ -70,26 +69,11 @@ def mark_paper_trades(cfg: dict, symbol: str, **kw) -> list[str]:
 
 
 def scan(cfg: dict) -> list[str]:
-    out = []
-    for sym in cfg["telegram"]["watchlist"]:
-        try:
-            sig = run_signal(cfg, sym)
-        except Exception as e:
-            out.append(f"{sym}: data error - {e}")
-            continue
-        if sig["decision"] == "TRADE":
-            msg = report.format_signal(sig, short=True)
-            if cfg["telegram"].get("auto_paper", True):
-                t = journal.open_trade(data_dir(cfg), sig)
-                msg += f"\n(Logged as paper trade {t['id']})"
-            out.append(msg)
-        elif cfg["telegram"].get("send_wait_signals"):
-            out.append(report.format_signal(sig, short=True))
-        try:
-            out += [m for m in mark_paper_trades(cfg, sym) if "CLOSED" in m or "BOOK" in m]
-        except Exception as e:
-            out.append(f"{sym}: paper review error - {e}")
-    return out
+    """One autopilot pass over the watchlist; returns the alert texts."""
+    from .autopilot import Autopilot
+    ap = Autopilot(cfg)
+    ap.cycle()
+    return [e["text"] for e in reversed(ap.events) if e["kind"] in ("trade", "exit", "review", "error")]
 
 
 def handle(cfg: dict, text: str) -> str:
@@ -97,7 +81,7 @@ def handle(cfg: dict, text: str) -> str:
     cmd = parts[0].split("@")[0].lower()
     try:
         if cmd == "/signal":
-            sym = parts[1] if len(parts) > 1 else cfg["telegram"]["watchlist"][0]
+            sym = parts[1] if len(parts) > 1 else cfg["autopilot"]["watchlist"][0]
             return report.format_signal(run_signal(cfg, sym), short=True)
         if cmd == "/review":
             if len(parts) < 3:
@@ -123,24 +107,17 @@ def run_bot(cfg: dict, once: bool = False) -> int:
         return 0
     token, chat = _tg(cfg)
     if not token or not chat:
-        print("Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID environment variables first.")
+        print("Telegram is not set up. Run: python -m nse_options_agent setup")
         return 2
     import requests
-    send(cfg, "NSE options alert bot started. Alerts only - it never places orders. /help")
-    done: set[str] = set()
+    from .autopilot import Autopilot
+    pilot = Autopilot(cfg, notify=send)
+    pilot.start()
+    send(cfg, "NSE options autopilot started: scans every "
+         f"{cfg['autopilot']['interval_min']} min in market hours. Alerts only - it never places orders. /help")
     offset = None
     while True:
         try:
-            now = ist_now()
-            key_day = now.strftime("%Y-%m-%d")
-            if now.weekday() < 5:
-                for hhmm in cfg["telegram"]["alert_times"]:
-                    k = f"{key_day} {hhmm}"
-                    if k not in done and now.strftime("%H:%M") >= hhmm:
-                        done.add(k)
-                        if now.strftime("%H:%M") <= _plus(hhmm, 20):   # skip stale slots after a restart
-                            for m in scan(cfg):
-                                send(cfg, m)
             r = requests.get(f"https://api.telegram.org/bot{token}/getUpdates",
                              params={"timeout": 25, "offset": offset}, timeout=35).json()
             for u in r.get("result", []):
@@ -151,13 +128,8 @@ def run_bot(cfg: dict, once: bool = False) -> int:
                 if (msg.get("text") or "").startswith("/"):
                     send(cfg, handle(cfg, msg["text"]))
         except KeyboardInterrupt:
+            pilot.stop()
             return 0
         except Exception:
             traceback.print_exc()
             time.sleep(10)
-
-
-def _plus(hhmm: str, minutes: int) -> str:
-    h, m = map(int, hhmm.split(":"))
-    t = h * 60 + m + minutes
-    return f"{t // 60:02d}:{t % 60:02d}"

@@ -1,7 +1,9 @@
-"""Local web UI: python -m nse_options_agent ui  ->  http://127.0.0.1:8765
+"""Local web dashboard: python -m nse_options_agent ui  ->  http://127.0.0.1:8765
 
-Standard library only. Listens on localhost by default, so nobody else on
-your network can use it. It never places orders.
+Fully automatic: the autopilot fetches option chains itself (Groww API or NSE),
+re-scans every few minutes in market hours, logs and closes paper trades.
+Nothing to upload. Standard library only; listens on this computer only.
+It never places orders.
 """
 from __future__ import annotations
 
@@ -11,71 +13,18 @@ import os
 import tempfile
 import threading
 import webbrowser
-from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import journal
-from .config import data_dir
-from .models import to_dict
-from .runner import run_review, run_signal
+from .autopilot import Autopilot, signal_payload, telegram_notifier
+from .config import _merge, data_dir, load_secrets, save_secrets
+from .data_groww import GrowwClient
+from .runner import run_review
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 UI_FILE = os.path.join(HERE, "ui", "index.html")
-_lock = threading.Lock()
-
-
-def _samples_dir() -> str:
-    for d in (os.path.join(os.path.dirname(HERE), "samples"), os.path.join(os.path.dirname(os.path.dirname(HERE)), "samples")):
-        if os.path.isdir(d):
-            return d
-    raise FileNotFoundError("samples folder not found")
-
-
-def _cfg_for(base: dict, req: dict) -> dict:
-    cfg = copy.deepcopy(base)
-    if req.get("capital"):
-        cfg["capital"] = float(req["capital"])
-    if req.get("risk_pct"):
-        cfg["risk_per_trade_pct"] = float(req["risk_pct"])
-    if req.get("style") in ("auto", "buyer_only"):
-        cfg["style"] = req["style"]
-    return cfg
-
-
-def _data_kwargs(req: dict, tmpdir: str) -> dict:
-    src = req.get("source", "live")
-    kw: dict = {"expiry": req.get("expiry") or None, "spot": float(req["spot"]) if req.get("spot") else None}
-    if src == "demo":
-        s = _samples_dir()
-        kw.update(csv=os.path.join(s, "NIFTY_option_chain_sample.csv"), expiry="2026-12-15",
-                  spot=kw["spot"] or 26150.0, history_csv=os.path.join(s, "NIFTY_daily_sample.csv"),
-                  vix_csv=os.path.join(s, "INDIAVIX_daily_sample.csv"), now=datetime(2026, 12, 7, 11, 0), offline=True)
-        return kw
-    if src in ("csv", "json"):
-        text = req.get("file_text") or ""
-        if not text.strip():
-            raise ValueError("Choose the option-chain file first.")
-        path = os.path.join(tmpdir, "chain." + src)
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(text)
-        kw["csv" if src == "csv" else "json_path"] = path
-    kw["offline"] = bool(req.get("offline"))
-    return kw
-
-
-def _chain_rows(sig: dict, around: int = 14) -> list[dict]:
-    ch = sig["_chain"]
-    atm = sig["analysis"]["atm"]
-    rows = sorted(ch.rows, key=lambda r: abs(r.strike - atm))[: 2 * around + 1]
-    return [{"k": r.strike, "ce_oi": r.ce.oi, "pe_oi": r.pe.oi, "ce_chg": r.ce.chg_oi, "pe_chg": r.pe.chg_oi,
-             "ce_ltp": r.ce.ltp, "pe_ltp": r.pe.ltp, "ce_iv": r.ce.iv, "pe_iv": r.pe.iv}
-            for r in sorted(rows, key=lambda r: r.strike)]
-
-
-def signal_payload(sig: dict) -> dict:
-    out = to_dict({k: v for k, v in sig.items() if not k.startswith("_")})
-    out["chain_rows"] = _chain_rows(sig)
-    return out
+SETTING_KEYS = ("capital", "risk_per_trade_pct", "style")
+PILOT_KEYS = ("interval_min", "auto_paper", "watchlist")
 
 
 def paper_payload(cfg: dict) -> dict:
@@ -85,7 +34,81 @@ def paper_payload(cfg: dict) -> dict:
             "closed": [t for t in trades if t["status"] == "CLOSED"][-30:]}
 
 
-def make_handler(base_cfg: dict):
+def settings_payload(cfg: dict, demo: bool = False) -> dict:
+    s = load_secrets(cfg)
+    return {"capital": cfg["capital"], "risk_pct": cfg["risk_per_trade_pct"], "style": cfg["style"],
+            "interval_min": cfg["autopilot"]["interval_min"], "auto_paper": cfg["autopilot"].get("auto_paper", True),
+            "watchlist": cfg["autopilot"]["watchlist"], "data_sources": cfg.get("data_sources"),
+            "groww": GrowwClient.configured(s), "groww_auto_login": bool(s.get("GROWW_TOTP_KEY") and s.get("GROWW_TOTP_SECRET")),
+            "telegram": bool(s.get("TELEGRAM_BOT_TOKEN") and s.get("TELEGRAM_CHAT_ID")), "demo": demo}
+
+
+def apply_settings(cfg: dict, req: dict, persist: bool = True) -> None:
+    """Change settings live and save them to the user's config.json."""
+    upd: dict = {}
+    if req.get("capital") not in (None, ""):
+        upd["capital"] = max(1000.0, float(req["capital"]))
+    if req.get("risk_pct") not in (None, ""):
+        upd["risk_per_trade_pct"] = min(10.0, max(0.1, float(req["risk_pct"])))
+    if req.get("style") in ("auto", "buyer_only"):
+        upd["style"] = req["style"]
+    ap: dict = {}
+    if req.get("interval_min") not in (None, ""):
+        ap["interval_min"] = min(60, max(1, int(req["interval_min"])))
+    if "auto_paper" in req:
+        ap["auto_paper"] = bool(req["auto_paper"])
+    if req.get("watchlist"):
+        wl = req["watchlist"] if isinstance(req["watchlist"], list) else str(req["watchlist"]).replace(",", " ").split()
+        ap["watchlist"] = [w.strip().upper() for w in wl if w.strip()][:12]
+    if ap:
+        upd["autopilot"] = ap
+    merged = _merge(cfg, upd)
+    cfg.clear()
+    cfg.update(merged)
+    if not persist:
+        return
+    path = cfg.get("_config_path") or os.path.join(data_dir(cfg), "config.json")
+    cur = {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            cur = json.load(f)
+    except (OSError, ValueError):
+        pass
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(_merge(cur, upd), f, indent=2)
+    cfg["_config_path"] = path
+
+
+class Desk:
+    """Everything the page needs: the config, the autopilot, demo switches."""
+
+    def __init__(self, cfg: dict, demo: bool = False, pilot: Autopilot | None = None):
+        self.demo = demo
+        self.lock = threading.Lock()
+        if demo:
+            from .demo import DEMO_NOW, DemoSource, demo_cfg, demo_kw
+            self._tmp = tempfile.TemporaryDirectory()
+            self.cfg = demo_cfg(cfg, self._tmp.name)
+            self.pilot = pilot or Autopilot(self.cfg, clients={"nse": DemoSource()}, clock=lambda: DEMO_NOW,
+                                            extra_kw=demo_kw)
+        else:
+            self.cfg = cfg
+            self.pilot = pilot or Autopilot(cfg, notify=telegram_notifier(cfg))
+
+    def review_kw(self, sym: str) -> dict:
+        kw = {"now": self.pilot.clock(), "clients": self.pilot.clients}
+        if self.pilot.extra_kw:
+            kw.update(self.pilot.extra_kw(sym))
+        return kw
+
+    def state(self) -> dict:
+        st = self.pilot.state()
+        st["paper"] = paper_payload(self.cfg)
+        st["settings"] = settings_payload(self.cfg, self.demo)
+        return st
+
+
+def make_handler(desk: Desk):
     class H(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):  # quiet
             pass
@@ -106,61 +129,67 @@ def make_handler(base_cfg: dict):
                 with open(UI_FILE, "rb") as f:
                     return self._send(200, f.read(), "text/html; charset=utf-8")
             if self.path == "/api/ping":
-                return self._json(200, {"ok": True, "capital": base_cfg["capital"],
-                                        "risk_pct": base_cfg["risk_per_trade_pct"], "style": base_cfg["style"]})
-            if self.path == "/api/paper":
-                return self._json(200, paper_payload(base_cfg))
+                return self._json(200, {"ok": True})
+            if self.path == "/api/state":
+                return self._json(200, desk.state())
             self._send(404, b"not found", "text/plain")
 
+        def _same_origin(self) -> bool:
+            # blocks other websites from poking this local server (CSRF)
+            origin = self.headers.get("Origin")
+            if origin and origin.split("://", 1)[-1] != self.headers.get("Host", ""):
+                return False
+            return (self.headers.get("Content-Type") or "").startswith("application/json")
+
         def do_POST(self):
+            if not self._same_origin():
+                return self._json(403, {"error": "forbidden"})
             try:
                 n = int(self.headers.get("Content-Length") or 0)
-                if n > 20_000_000:
-                    raise ValueError("Upload too large.")
+                if n > 1_000_000:
+                    raise ValueError("Request too large.")
                 req = json.loads(self.rfile.read(n) or b"{}")
-                cfg = _cfg_for(base_cfg, req)
-                sym = (req.get("symbol") or "NIFTY").strip().upper()
-                if req.get("source") == "demo":
-                    sym = "NIFTY"
-                with tempfile.TemporaryDirectory() as tmp, _lock:
-                    kw = _data_kwargs(req, tmp)
-                    if self.path == "/api/signal":
-                        sig = run_signal(cfg, sym, **kw)
-                        return self._json(200, signal_payload(sig))
-                    if self.path == "/api/review":
-                        rev, sig = run_review(cfg, sym, req.get("position", ""), **kw)
-                        return self._json(200, {"review": rev, "signal": signal_payload(sig)})
-                    if self.path == "/api/paper/open":
-                        sig = run_signal(cfg, sym, log=False, **kw)
-                        if sig["decision"] != "TRADE":
-                            raise ValueError("The signal is WAIT now - nothing to log.")
-                        t = journal.open_trade(data_dir(cfg), sig)
-                        return self._json(200, {"trade": t, "paper": paper_payload(cfg)})
-                    if self.path == "/api/paper/mark":
-                        from .bot import mark_paper_trades
-                        msgs = mark_paper_trades(cfg, sym, **kw)
-                        return self._json(200, {"messages": msgs, "paper": paper_payload(cfg)})
+                if self.path == "/api/refresh":
+                    desk.pilot.refresh_now()
+                    return self._json(200, {"ok": True})
+                if self.path == "/api/settings":
+                    with desk.lock:
+                        apply_settings(desk.cfg, req, persist=not desk.demo)
+                    desk.pilot.refresh_now()
+                    return self._json(200, desk.state())
+                if self.path == "/api/setup":
+                    if desk.demo:
+                        raise ValueError("Demo mode: keys are not saved.")
+                    keys = {k: str(req.get(k) or "").strip() for k in
+                            ("GROWW_TOTP_KEY", "GROWW_TOTP_SECRET", "GROWW_ACCESS_TOKEN", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")}
+                    save_secrets(desk.cfg, keys)
+                    desk.pilot.notify = telegram_notifier(desk.cfg)
+                    desk.pilot.refresh_now()
+                    return self._json(200, desk.state())
+                if self.path == "/api/review":
+                    sym = (req.get("symbol") or "NIFTY").strip().upper()
+                    rev, sig = run_review(desk.cfg, sym, req.get("position", ""), **desk.review_kw(sym))
+                    return self._json(200, {"review": rev, "signal": signal_payload(sig)})
                 self._json(404, {"error": "unknown endpoint"})
             except Exception as e:  # shown to the user in the page
-                self._json(400, {"error": f"{type(e).__name__}: {e}" if not isinstance(e, ValueError) else str(e)})
+                self._json(400, {"error": str(e) if isinstance(e, ValueError) else f"{type(e).__name__}: {e}"})
     return H
 
 
 def export_preview(cfg: dict, out_path: str) -> str:
-    """Write a static copy of the UI with sample results built in (no server needed)."""
+    """Write a static copy of the dashboard with a demo autopilot run built in (no server needed)."""
     cfg = copy.deepcopy(cfg)
     cfg["capital"] = 300000
-    with tempfile.TemporaryDirectory() as tmp:
-        cfg["data_dir"] = tmp
-        kw = _data_kwargs({"source": "demo"}, tmp)
-        sig = run_signal(cfg, "NIFTY", log=False, **kw)
-        legs = sig["plan"]["legs"] if sig.get("plan") else []
-        pos = "; ".join(f"{l.action} {l.strike:g} {l.opt_type} @ {l.price} x 1" for l in legs) or "BUY 26200 CE @ 140 x 1"
-        rev, _ = run_review(cfg, "NIFTY", pos, **kw)
-        if sig["decision"] == "TRADE":
-            journal.open_trade(tmp, sig)
-        demo = {"signal": signal_payload(sig), "review": rev, "position": pos, "paper": paper_payload(cfg),
-                "capital": cfg["capital"]}
+    desk = Desk(cfg, demo=True)
+    desk.pilot.cycle()
+    nifty = next(s for s in desk.pilot.state()["signals"] if s["symbol"] == "NIFTY")
+    legs = (nifty.get("plan") or {}).get("legs") or []
+    pos = "; ".join(f"{l['action']} {l['strike']:g} {l['opt_type']} @ {l['price']} x 1" for l in legs) or "BUY 26200 CE @ 140 x 1"
+    rev, _ = run_review(desk.cfg, "NIFTY", pos, **desk.review_kw("NIFTY"))
+    st = desk.state()
+    st["running"] = True
+    st["next_run"] = "2026-12-07T11:05"
+    demo = {"state": st, "review": rev, "position": pos}
     html = open(UI_FILE, encoding="utf-8").read()
     blob = json.dumps(demo, default=str).replace("</", "<\\/")
     html = html.replace("window.DEMO = null;", f"window.DEMO = {blob};", 1)
@@ -170,10 +199,15 @@ def export_preview(cfg: dict, out_path: str) -> str:
     return out_path
 
 
-def serve(cfg: dict, host: str = "127.0.0.1", port: int = 8765, open_browser: bool = True) -> int:
-    srv = ThreadingHTTPServer((host, port), make_handler(cfg))
+def serve(cfg: dict, host: str = "127.0.0.1", port: int = 8765, open_browser: bool = True, demo: bool = False) -> int:
+    desk = Desk(cfg, demo=demo)
+    desk.pilot.start()
+    srv = ThreadingHTTPServer((host, port), make_handler(desk))
     url = f"http://{host if host != '0.0.0.0' else '127.0.0.1'}:{port}/"
     print(f"NSE options desk running at {url}  (Ctrl+C to stop)")
+    print("Autopilot on: " + ", ".join(desk.cfg["autopilot"]["watchlist"])
+          + f" every {desk.cfg['autopilot']['interval_min']} min in market hours"
+          + (" [DEMO data]" if demo else ""))
     if host not in ("127.0.0.1", "localhost"):
         print("Warning: listening beyond this computer - anyone on your network can open it.")
     if open_browser:
@@ -181,5 +215,5 @@ def serve(cfg: dict, host: str = "127.0.0.1", port: int = 8765, open_browser: bo
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
-        pass
+        desk.pilot.stop()
     return 0

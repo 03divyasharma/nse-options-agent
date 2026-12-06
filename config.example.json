@@ -1,5 +1,5 @@
 {
-  "_comment": "Copy to config.json and edit. Lot sizes/strike steps for indices are built in; add F&O stocks under symbols, e.g. RELIANCE.",
+  "_comment": "Optional. `python -m nse_options_agent setup` writes the important parts for you. Keys/tokens never go here: they go in ~/.nse-options-agent/secrets.json.",
   "capital": 100000,
   "risk_per_trade_pct": 2.0,
   "max_premium_pct": 20.0,
@@ -48,20 +48,21 @@
     "https://www.nseindia.com",
     "https://www.nseindia.in"
   ],
-  "telegram": {
-    "token_env": "TELEGRAM_BOT_TOKEN",
-    "chat_id_env": "TELEGRAM_CHAT_ID",
+  "data_sources": [
+    "groww",
+    "nse"
+  ],
+  "autopilot": {
+    "enabled": true,
     "watchlist": [
       "NIFTY",
-      "BANKNIFTY"
+      "BANKNIFTY",
+      "FINNIFTY",
+      "MIDCPNIFTY"
     ],
-    "alert_times": [
-      "09:30",
-      "11:30",
-      "13:30",
-      "14:45"
-    ],
-    "send_wait_signals": false,
+    "interval_min": 5,
+    "start": "09:20",
+    "end": "15:25",
     "auto_paper": true
   }
 }

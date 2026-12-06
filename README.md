@@ -5,7 +5,19 @@ An agent for **NSE index and stock options** (NIFTY, BANKNIFTY, FINNIFTY, MIDCPN
 1. **"Should I trade now, and what?"** The answer is BUY CE, BUY PE, a defined-risk spread, or **WAIT**. Each trade comes with exact strikes, lots, max loss in ₹, stop-loss, target and exit rules.
 2. **"Should I exit my position?"** The answer is EXIT, BOOK PARTIAL or HOLD, with the reason and a trailing stop.
 
-It **never places orders**. You read the signal and place the order yourself in your broker app.
+**Fully automatic.** There are no files to upload:
+- It fetches the option chain by itself: Groww's official API, then the NSE website, then the last good copy.
+- It re-scans your watchlist every 5 minutes in market hours.
+- It logs every new trade signal as a paper trade and closes it when an exit rule hits.
+- It alerts you on Telegram.
+
+It **never places real orders**. You read the signal and place the order yourself in your broker app.
+
+```bash
+pip install -r requirements.txt
+python -m nse_options_agent setup      # once: capital, risk, Groww API keys (optional), Telegram (optional)
+python -m nse_options_agent start      # dashboard + autopilot at http://127.0.0.1:8765, keep it running
+```
 
 ```
 >>> TRADE: Bull Call Spread (buy CE, sell higher CE)
@@ -31,14 +43,15 @@ WHY (each analyst, -1 bearish .. +1 bullish):
 |---|---|---|
 | **Engine** (`nse_options_agent/`) | Python rules. Same input always gives the same answer. Testable. | The brain |
 | **Claude skill** (`skill/nse-options-agent`) | Claude runs the engine, adds a quick news/event check and explains in Hinglish | On-demand: "NIFTY mein aaj kya karu?", "mera 26200 CE exit karu?", or upload an NSE option-chain CSV |
-| **Telegram bot** (`python -m nse_options_agent bot`) | Scheduled scans (09:30, 11:30, 13:30, 14:45), alerts, paper trades | Hands-free alerts on your phone or PC during market hours |
+| **Autopilot + dashboard** (`python -m nse_options_agent start`) | Scans the watchlist every 5 min in market hours. Paper-trades by itself. Live web page. | Leave it running on your PC during market hours |
+| **Telegram bot** (`python -m nse_options_agent bot`) | The same autopilot, without the page, plus phone commands | Alerts on your phone; good on a small always-on machine |
 
-**Recommendation:** start with the **skill** plus **paper trading**. Add the bot once you trust the signals.
+**Recommendation:** run `start` and let the autopilot paper-trade for 3-4 weeks. Use the skill for questions in between.
 
 Why not a fully automatic bot that places orders?
 - Since **1 April 2026**, SEBI's retail algo rules require automated API orders to come from a broker-registered algo, a whitelisted static IP, and an exchange algo-ID.
 - Unofficial web-API trading (the way the DEV_14 repo trades on Groww) is fragile and risky.
-- So the bot alerts and you click.
+- So the autopilot decides and paper-trades on its own, alerts you, and you place real orders yourself. Real-money auto-orders through Groww's official order API can be added once you have the static IP and the broker's algo registration.
 
 ---
 
@@ -69,59 +82,59 @@ Why not a fully automatic bot that places orders?
 
 ---
 
-## Dashboard (web UI)
+## Where the data comes from (automatic)
+
+| Order | Source | Needs | Notes |
+|---|---|---|---|
+| 1 | **Groww Trade API** (official) | A Groww account, the **Live Data subscription** (about Rs 499 + GST a month), and a TOTP API key | Most reliable. With the TOTP key and secret the agent logs in again every morning by itself (tokens expire at 6 AM). |
+| 2 | **NSE website** | Nothing (free) | Works from home or mobile internet. NSE sometimes blocks or changes it. |
+| 3 | **Last good copy** | - | Used only when both fail. Marked **STALE** on screen; never trade on it. |
+
+- **Change in OI.** The Groww chain may not include it. The agent saves its own snapshots and computes it: since the previous session's last scan, or since the first scan today.
+- **Price history and India VIX.** These come from Yahoo Finance (`yfinance`), once a day.
+
+## Dashboard and autopilot
 
 ```bash
-python -m nse_options_agent ui          # opens http://127.0.0.1:8765 in your browser
+python -m nse_options_agent start            # opens http://127.0.0.1:8765
+python -m nse_options_agent start --demo     # same page on bundled sample data: no internet, no keys
 ```
 
-- **Signal tab:** pick the symbol and data (Live NSE, an uploaded NSE CSV/JSON, or sample data), plus your capital, risk % and style. You get:
+- **Watchlist cards** (NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY by default) show spot and the current call (trade or wait) for each symbol. The page updates itself; **Scan now** forces a scan.
+- **Signal:** for the selected card you get:
   - the trade ticket: legs, lots, max loss/profit, breakeven, charges, exit rules
-  - an open-interest ladder (put OI as support, call OI as resistance), with spot, max pain and your strikes marked
+  - the open-interest ladder, with spot, max pain and your strikes marked
   - the payoff at expiry
   - the six analysts' scores
   - the option-chain reading
-- **Exit check tab:** type your open position and get EXIT / BOOK PARTIAL / HOLD, the P&L and a trailing stop.
-- **Paper trades tab:** log signals, check exits, and see win rate, P&L and profit factor.
+- **Activity:** what the autopilot did. New signals, paper trades opened and closed, exit warnings, data problems.
+- **Exit check:** type a position you took in your broker app and get EXIT / BOOK PARTIAL / HOLD. Prices are fetched by themselves.
+- **Paper trades:** opened and closed automatically. Shows win rate, P&L and profit factor.
+- **Settings:** capital, risk %, style, scan interval, watchlist, auto paper-trade. Groww and Telegram keys can also be entered here.
+  - Settings are saved to `~/.nse-options-agent/config.json`.
+  - Keys are saved to `~/.nse-options-agent/secrets.json`, readable by you only. They never leave your PC.
 
-The server uses only the Python standard library. It listens on your computer only and never places orders. `python -m nse_options_agent ui --export-preview preview.html` writes a static copy with sample results built in.
+The autopilot runs Monday to Friday, 09:20 to 15:25 India time. Outside those hours it shows the last data and waits for the next open. It does not know NSE holidays: on a holiday it just finds no fresh data.
 
-## Install and run (on your own PC or phone; NSE blocks most cloud servers)
+The server uses only the Python standard library. It listens on your computer only and refuses requests from other websites. `python -m nse_options_agent start --export-preview preview.html` writes a static copy with one demo scan built in.
 
-```bash
-pip install -r requirements.txt          # requests, yfinance (optional), pytest
-python -m nse_options_agent demo         # sample data, works offline
-```
-
-```bash
-# Live (NSE website + Yahoo history/VIX):
-python -m nse_options_agent --capital 200000 signal NIFTY
-python -m nse_options_agent --capital 200000 --style buyer_only signal BANKNIFTY
-```
+## Command line (same engine, one-off)
 
 ```bash
-# From the CSV you download at nseindia.com → Option Chain → Download (.csv):
-python -m nse_options_agent signal NIFTY --csv option-chain.csv --expiry 2026-12-15 --spot 26150
-```
-
-```bash
-# When to sell / exit:
+python -m nse_options_agent demo                                  # sample data, offline
+python -m nse_options_agent --capital 200000 signal NIFTY         # fetched automatically
 python -m nse_options_agent review NIFTY --position "BUY 26200 CE @ 140 x 1"
 python -m nse_options_agent review NIFTY --position "SELL 25900 PE @ 80 x 1; BUY 25700 PE @ 35 x 1"
+python -m nse_options_agent paper stats                           # win rate, profit factor, P&L by strategy
 ```
 
-```bash
-# Paper trading: test for 3-4 weeks before real money
-python -m nse_options_agent signal NIFTY --paper        # logs the trade if the decision is TRADE
-python -m nse_options_agent paper mark NIFTY            # checks exits, closes trades that hit a rule
-python -m nse_options_agent paper stats                 # win rate, profit factor, P&L by strategy
-```
+If live data is blocked where you are, a CSV downloaded from nseindia.com still works: `signal NIFTY --csv option-chain.csv --expiry 2026-12-15`. You don't need it in normal use.
 
 On an Android phone you can use Termux (`pkg install python`) and the same commands.
 
 ### Settings
 
-Copy `config.example.json` to `config.json` and set:
+`setup` and the Settings tab cover the usual settings. For everything else, copy `config.example.json` to `~/.nse-options-agent/config.json` and set:
 - capital and risk %
 - `style` (`auto` or `buyer_only`)
 - `event_dates` (RBI policy, Budget, results days)
@@ -129,25 +142,16 @@ Copy `config.example.json` to `config.json` and set:
 
 **Lot sizes** (NIFTY 65, BANKNIFTY 30, FINNIFTY 60, MIDCPNIFTY 120, from the Jan 2026 series) and **Tuesday expiries** are built in. Re-check them against NSE circulars when they change. Add F&O stocks under `symbols`.
 
-### Telegram bot
+### Telegram
 
-1. Create a bot with @BotFather.
+1. Create a bot with @BotFather and send it one message.
 2. Get your chat id.
-3. Set the variables and start the bot:
+3. Enter both in `setup` or in the dashboard's Settings tab.
 
-```bash
-export TELEGRAM_BOT_TOKEN=...   TELEGRAM_CHAT_ID=...
-```
-
-```bash
-python -m nse_options_agent bot            # runs all day; alerts at telegram.alert_times on weekdays
-```
-
-```bash
-python -m nse_options_agent bot --once     # one scan now (prints to screen if no token is set)
-```
-
-Telegram commands: `/signal NIFTY`, `/review NIFTY BUY 26200 CE @ 140 x 1`, `/paper`, `/stats`, `/help`. Messages from other chats are ignored.
+After that:
+- The dashboard's autopilot sends every new signal and paper exit to your phone.
+- `python -m nse_options_agent bot` runs the same autopilot without the page and answers commands: `/signal NIFTY`, `/review NIFTY BUY 26200 CE @ 140 x 1`, `/paper`, `/stats`, `/help`.
+- `bot --once` runs one scan now. Messages from other chats are ignored.
 
 ### Claude skill
 
@@ -177,8 +181,11 @@ Upload the zip in Claude: Settings → Capabilities → Skills. Then ask in plai
 
 ## Honest limits
 
-- **Not backtested on real history yet.** The 25 tests use synthetic chains to check that each rule does what it says. They don't prove the rules make money. Use paper mode and `paper stats` to find out on real markets first.
-- **Live NSE data could not be tested from the build machine** (a cloud server; NSE blocks those). The code follows the current v3 flow used by two maintained libraries, but NSE changes it often. The CSV route always works.
+- **Not backtested on real history yet.** The 30 tests use synthetic chains to check that each rule does what it says. They don't prove the rules make money. Use paper mode and `paper stats` to find out on real markets first.
+- **Live data could not be tested from the build machine** (a cloud server; NSE and Groww were not reachable from it).
+  - The NSE code follows the current v3 flow used by two maintained libraries, but NSE changes it often.
+  - The Groww code follows Groww's official SDK (v1.5.0). Its option-chain parser accepts small field-name differences because the exact response could not be checked against a live account.
+  - If something breaks, the Activity tab shows the exact error.
 - Bank Nifty and other indices use NIFTY's India VIX as the volatility gauge.
 - OI data from NSE updates roughly every 3 minutes and lags during fast moves.
 - Educational tool, **not SEBI-registered investment advice**. SEBI's studies found about 9 in 10 individual F&O traders lose money.

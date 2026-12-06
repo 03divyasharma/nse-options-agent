@@ -33,7 +33,13 @@ def load_csv(path: str) -> list[Candle]:
     return out
 
 
+_MEMO: dict = {}     # (ticker, day) -> candles; daily history is fetched once a day, not every scan
+
+
 def from_yahoo(ticker: str, period: str = "1y") -> list[Candle]:
+    key = (ticker, date.today())
+    if key in _MEMO:
+        return _MEMO[key]
     try:
         import yfinance as yf
     except ImportError as e:
@@ -46,6 +52,7 @@ def from_yahoo(ticker: str, period: str = "1y") -> list[Candle]:
     for idx, r in df.iterrows():
         out.append(Candle(idx.date(), float(r["Open"]), float(r["High"]), float(r["Low"]),
                           float(r["Close"]), float(r.get("Volume", 0) or 0)))
+    _MEMO[key] = out
     return out
 
 

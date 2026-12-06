@@ -10,11 +10,12 @@ description: >
   trades or positions, even casually in Hinglish: "NIFTY mein CE lu ya PE",
   "aaj kaunsa option trade karu", "option chain analyse karo", "mera 26200 CE
   exit karu?", "BANKNIFTY ka view", "PCR / max pain kya bol raha hai", or
-  when they upload an NSE option-chain CSV. Signals only: it never places orders.
+  when they upload an NSE option-chain CSV. Fetches data by itself (Groww API
+  or NSE). Signals and paper trades only: it never places real orders.
 compatibility: >
-  Python 3.9+ with no required packages for CSV/JSON analysis. Live NSE data
-  needs `requests` and an internet connection NSE does not block (home/mobile
-  internet works; most cloud servers are blocked). Price history and VIX use
+  Python 3.9+. Live data needs `requests` plus either Groww Trade API keys or
+  an internet connection NSE does not block (home/mobile internet works; most
+  cloud servers are blocked). Price history and VIX use
   the optional `yfinance` package.
 ---
 
@@ -36,26 +37,28 @@ Ask once for the user's **capital** and **risk per trade** if you don't know
 them (default 2%). For beginners, or if they say "sirf buying", add
 `--style buyer_only`.
 
-## 2. Get the option-chain data (in this order)
+## 2. Data is fetched automatically
 
-1. **User uploaded a file.** This can be the CSV from nseindia.com → Option Chain →
-   "Download (.csv)", or saved NSE JSON. The CSV has **no expiry date and no spot
-   price**, so ask for the expiry if the filename or user doesn't give it. Spot is
-   optional: it is estimated from put-call parity if missing.
-2. **Live:** run without `--csv`. It tries NSE (both nseindia.com and nseindia.in).
-   This usually **fails from cloud sandboxes**: NSE blocks them. If it fails, tell
-   the user in one line and ask them to download the CSV:
-   *nseindia.com → Market Data → Option Chain → pick symbol + expiry → Download (.csv)*.
-3. Price history and VIX are fetched from Yahoo when the network allows. If the
-   user uploaded history/VIX CSVs (Date,Open,High,Low,Close), pass `--history` / `--vix`.
-   Without history the engine still works on chain data but says it is weaker.
+Just run the command; there is nothing to upload. The engine tries, in order:
+1. **Groww's official Trade API**, if `GROWW_TOTP_KEY` + `GROWW_TOTP_SECRET` are set
+   (environment or `~/.nse-options-agent/secrets.json`, written by `setup`).
+   It logs in again by itself each morning.
+2. **The NSE website** (nseindia.com, then nseindia.in).
+3. **The last good copy** (under 4 days old). It is clearly marked STALE: say so and do not suggest trading on it.
+
+Change in OI is computed from its own snapshots when a source does not give it.
+Price history and VIX come from Yahoo when the network allows.
+
+If every source fails (cloud sandboxes are usually blocked by NSE), say so in one line.
+Then either use a file the user uploaded (`--csv` + `--expiry`), or suggest they run
+`python -m nse_options_agent start` on their own PC, where it runs by itself.
 
 ## 3. Run
 
 ```bash
 cd <this skill folder>
-python scripts/run.py --capital 200000 signal NIFTY --csv /path/chain.csv --expiry 2026-12-15 --spot 26150
-python scripts/run.py --capital 200000 signal BANKNIFTY            # live attempt
+python scripts/run.py --capital 200000 signal BANKNIFTY            # data fetched automatically
+python scripts/run.py --capital 200000 signal NIFTY --csv /path/chain.csv --expiry 2026-12-15   # only if live data is blocked
 python scripts/run.py review NIFTY --position "BUY 26200 CE @ 140 x 1" --csv chain.csv --expiry 2026-12-15
 python scripts/run.py signal NIFTY ... --format json                # exact numbers for you to read
 python scripts/run.py demo                                          # bundled sample, to show how it works
