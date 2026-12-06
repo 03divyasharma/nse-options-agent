@@ -96,6 +96,10 @@ DEFAULTS: dict[str, Any] = {
         "auto_paper": True,           # log every TRADE signal as a paper trade and close it on exit rules
     },
 
+    # Hosted copies of the dashboard allowed to talk to the desk running on your PC
+    # (GitHub Pages). Keys can still be entered only on the local page.
+    "web_origins": ["https://03divyasharma.github.io"],
+
     # NSE website. NSE has been moving between .com and .in; both are tried.
     "nse_domains": ["https://www.nseindia.com", "https://www.nseindia.in"],
 

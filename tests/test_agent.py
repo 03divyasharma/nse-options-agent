@@ -288,6 +288,15 @@ def test_web_dashboard_demo_and_preview(cfg, tmp_path):
         assert st2["settings"]["capital"] == 250000 and st2["settings"]["interval_min"] == 3
         assert "Demo" in post("/api/setup", {"GROWW_TOTP_KEY": "x"})["error"]
         assert post("/api/refresh", {}, {"Origin": "https://evil.example"})["error"] == "forbidden"
+        gh = "https://03divyasharma.github.io"
+        pre = urllib.request.Request(base + "/api/state", method="OPTIONS", headers={"Origin": gh})
+        r = urllib.request.urlopen(pre)
+        assert r.status == 204 and r.headers["Access-Control-Allow-Origin"] == gh
+        assert r.headers["Access-Control-Allow-Private-Network"] == "true"
+        r = urllib.request.urlopen(urllib.request.Request(base + "/api/state", headers={"Origin": gh}))
+        assert r.headers["Access-Control-Allow-Origin"] == gh
+        assert post("/api/refresh", {}, {"Origin": gh})["ok"] is True
+        assert "local page" in post("/api/setup", {"GROWW_TOTP_KEY": "x"}, {"Origin": gh})["error"]
     finally:
         srv.shutdown()
     out = export_preview(cfg, str(tmp_path / "p.html"))

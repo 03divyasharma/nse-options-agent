@@ -213,7 +213,7 @@ textarea{width:100%;min-height:76px;border-radius:8px;border:1px solid var(--lin
     </form>
    </div>
   </div>
-  <p class="fine" style="margin-top:20px">Keys are saved only on this computer, in ~/.nse-options-agent/secrets.json (readable by you only).</p>
+  <p class="fine" style="margin-top:20px" id="keysNote">Keys are saved only on this computer, in ~/.nse-options-agent/secrets.json (readable by you only).</p>
  </section>
  <p class="fine" style="margin-top:32px">Educational tool, not SEBI-registered advice. It never places real orders: you place them in your broker app. Options can lose the whole premium quickly.</p>
 </div></main>
@@ -232,8 +232,14 @@ const VIEWS = ['signal', 'activity', 'exit', 'paper', 'settings'];
 const hm = t => t ? t.slice(11, 16) : '-';
 
 function note(msg, err) { const n = $('note'); n.textContent = msg || ''; n.className = msg ? 'show' + (err ? ' err' : '') : ''; }
-async function api(path, data) {
-  const r = await fetch(path, data ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)} : {});
+/* Served by the local app: same origin. Hosted (GitHub Pages): talk to the app on this computer. */
+const LOCAL = ['127.0.0.1', 'localhost'].includes(location.hostname) && location.protocol === 'http:';
+const BASE = LOCAL ? '' : (new URLSearchParams(location.search).get('api') || 'http://127.0.0.1:8765').replace(/\/$/, '');
+async function api(path, data, ms) {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms || 60000);
+  let r;
+  try { r = await fetch(BASE + path, Object.assign({signal: ctl.signal}, data ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)} : {})); }
+  finally { clearTimeout(tm); }
   const j = await r.json().catch(() => ({error: 'Bad response from the local server'}));
   if (!r.ok || j.error) throw new Error(j.error || ('HTTP ' + r.status));
   return j;
@@ -458,14 +464,24 @@ $('tgF').addEventListener('submit', e => saveSettings(e, '/api/setup', {TELEGRAM
 addEventListener('hashchange', show);
 
 async function start() {
-  try { await api('/api/ping'); }
+  try { await api('/api/ping', null, 3000); }
   catch (e) {
     if (!window.DEMO) { note('Local server not reachable. Start it with: python -m nse_options_agent start', true); show(); return; }
     S.mode = 'preview';
     renderState(window.DEMO.state);
     $('xsym').value = 'NIFTY'; $('pos').value = window.DEMO.position; renderReview(window.DEMO.review);
-    note('Preview: one autopilot scan on built-in sample data (not market prices). On your computer it runs by itself: python -m nse_options_agent start');
-    show(); return;
+    note(LOCAL ? 'Preview: one autopilot scan on built-in sample data (not market prices).'
+      : 'Showing sample data (not market prices). To see your own live desk here, run on this computer: python -m nse_options_agent start. This page connects by itself once it is running (allow "local network access" if the browser asks).');
+    if (!LOCAL) { $('dot').className = 'dot'; $('status').textContent = 'Sample data · your desk is not running on this computer'; }
+    show();
+    if (!LOCAL) setInterval(async () => { try { await api('/api/ping', null, 2000); location.reload(); } catch (x) {} }, 8000);
+    return;
+  }
+  S.remote = !LOCAL;
+  if (S.remote) {
+    note('Connected to the desk running on this computer.');
+    ['growwF', 'tgF'].forEach(f => $(f).querySelectorAll('input,button').forEach(x => x.disabled = true));
+    $('keysNote').innerHTML = 'For safety, keys can be entered only on the local page: <a href="http://127.0.0.1:8765/#settings">127.0.0.1:8765</a>. They are saved only on this computer.';
   }
   show(); await poll(); setInterval(poll, 10000);
 }

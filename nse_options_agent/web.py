@@ -27,6 +27,10 @@ SETTING_KEYS = ("capital", "risk_per_trade_pct", "style")
 PILOT_KEYS = ("interval_min", "auto_paper", "watchlist")
 
 
+def _origins(cfg: dict) -> list:
+    return cfg.get("web_origins") or []
+
+
 def paper_payload(cfg: dict) -> dict:
     ddir = data_dir(cfg)
     trades = journal._load(ddir)
@@ -118,6 +122,10 @@ def make_handler(desk: Desk):
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            o = self.headers.get("Origin")
+            if o and o in _origins(desk.cfg):       # the hosted page (GitHub Pages) may read the local desk
+                self.send_header("Access-Control-Allow-Origin", o)
+                self.send_header("Vary", "Origin")
             self.end_headers()
             self.wfile.write(body)
 
@@ -134,12 +142,29 @@ def make_handler(desk: Desk):
                 return self._json(200, desk.state())
             self._send(404, b"not found", "text/plain")
 
-        def _same_origin(self) -> bool:
-            # blocks other websites from poking this local server (CSRF)
+        def _local_page(self) -> bool:
             origin = self.headers.get("Origin")
-            if origin and origin.split("://", 1)[-1] != self.headers.get("Host", ""):
+            return not origin or origin.split("://", 1)[-1] == self.headers.get("Host", "")
+
+        def _same_origin(self) -> bool:
+            # blocks other websites from poking this local server (CSRF); the hosted page is allowed
+            if not (self._local_page() or self.headers.get("Origin") in _origins(desk.cfg)):
                 return False
             return (self.headers.get("Content-Type") or "").startswith("application/json")
+
+        def do_OPTIONS(self):   # CORS preflight from the hosted page
+            o = self.headers.get("Origin")
+            if o not in _origins(desk.cfg):
+                return self._send(403, b"", "text/plain")
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", o)
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+            self.send_header("Access-Control-Max-Age", "600")
+            self.send_header("Vary", "Origin")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
 
         def do_POST(self):
             if not self._same_origin():
@@ -158,6 +183,8 @@ def make_handler(desk: Desk):
                     desk.pilot.refresh_now()
                     return self._json(200, desk.state())
                 if self.path == "/api/setup":
+                    if not self._local_page():
+                        raise ValueError("For safety, keys can be entered only on the local page: http://127.0.0.1:8765/#settings")
                     if desk.demo:
                         raise ValueError("Demo mode: keys are not saved.")
                     keys = {k: str(req.get(k) or "").strip() for k in

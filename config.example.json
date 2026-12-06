@@ -64,5 +64,8 @@
     "start": "09:20",
     "end": "15:25",
     "auto_paper": true
-  }
+  },
+  "web_origins": [
+    "https://03divyasharma.github.io"
+  ]
 }

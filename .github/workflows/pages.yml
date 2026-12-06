@@ -1,0 +1,38 @@
+# Tests on every push; on main, rebuilds the hosted dashboard and publishes it
+# to the gh-pages branch (GitHub Pages serves that branch).
+name: test-and-publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest requests
+      - run: python -m pytest -q tests
+      - name: Build static dashboard
+        run: |
+          mkdir -p _site
+          python -m nse_options_agent start --export-preview _site/index.html
+          touch _site/.nojekyll
+      - name: Publish to gh-pages
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cd _site
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Publish dashboard from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
