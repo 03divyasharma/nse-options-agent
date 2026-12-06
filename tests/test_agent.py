@@ -251,3 +251,37 @@ def test_cli_demo_and_json(capsys):
     import json
     data = json.loads(capsys.readouterr().out)
     assert data["symbol"] == "NIFTY" and "view" in data
+
+
+def test_web_api_and_preview(cfg, tmp_path):
+    import json
+    import threading
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+    from nse_options_agent.web import export_preview, make_handler
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(cfg))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+
+    def post(path, body):
+        req = urllib.request.Request(base + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
+        try:
+            return json.loads(urllib.request.urlopen(req).read())
+        except urllib.error.HTTPError as e:
+            return json.loads(e.read())
+    try:
+        assert b"NSE options desk" in urllib.request.urlopen(base + "/").read()
+        sig = post("/api/signal", {"source": "demo", "capital": 300000})
+        assert sig["decision"] == "TRADE" and len(sig["chain_rows"]) > 20
+        csv_text = open(os.path.join(SAMPLES, "NIFTY_option_chain_sample.csv")).read()
+        up = post("/api/signal", {"source": "csv", "file_text": csv_text, "expiry": "2026-12-15", "offline": True})
+        assert up["symbol"] == "NIFTY" and "view" in up
+        assert "expiry" in post("/api/signal", {"source": "csv", "file_text": csv_text})["error"]
+        rev = post("/api/review", {"source": "demo", "position": "BUY 26200 CE @ 300 x 1"})
+        assert rev["review"]["action"] == "EXIT"
+        assert post("/api/paper/open", {"source": "demo", "capital": 300000})["trade"]["id"] == "P0001"
+    finally:
+        srv.shutdown()
+    out = export_preview(cfg, str(tmp_path / "p.html"))
+    html = open(out).read()
+    assert "window.DEMO = {" in html and "</script>" in html

@@ -69,6 +69,23 @@ Why not a fully automatic bot that places orders?
 
 ---
 
+## Dashboard (web UI)
+
+```bash
+python -m nse_options_agent ui          # opens http://127.0.0.1:8765 in your browser
+```
+
+- **Signal tab:** pick the symbol and data (Live NSE, an uploaded NSE CSV/JSON, or sample data), plus your capital, risk % and style. You get:
+  - the trade ticket: legs, lots, max loss/profit, breakeven, charges, exit rules
+  - an open-interest ladder (put OI as support, call OI as resistance), with spot, max pain and your strikes marked
+  - the payoff at expiry
+  - the six analysts' scores
+  - the option-chain reading
+- **Exit check tab:** type your open position and get EXIT / BOOK PARTIAL / HOLD, the P&L and a trailing stop.
+- **Paper trades tab:** log signals, check exits, and see win rate, P&L and profit factor.
+
+The server uses only the Python standard library. It listens on your computer only and never places orders. `python -m nse_options_agent ui --export-preview preview.html` writes a static copy with sample results built in.
+
 ## Install and run (on your own PC or phone; NSE blocks most cloud servers)
 
 ```bash

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSE Options Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a trading desk tool, dense and exact
+   IDEA a broker's dealing ticket clipped beside the option-chain ladder
+   PICTURE the OI ladder: put OI left (support), call OI right (resistance), spot, max pain and your strikes marked
+   COLOUR deep green ground for the desk band, white below, lime-white text, coral for calls/loss/trouble, green for puts/profit
+   TYPE Inter Tight 700 + Inter
+   LAYOUT band with controls; ticket left + ladder right; payoff + analysts below; stacks to ticket, ladder, rest on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1613);--ink:light-dark(#0e1a17,#e7f1ec);--mute:light-dark(#4d5c57,#9db2aa);--line:light-dark(#d9e3df,#22352f);--panel:light-dark(#f3f8f5,#11211c);--desk:#00463c;--desk2:#0a5a4d;--lime:#e6f5c8;--coral:#ff6f59;--coralInk:light-dark(#c63a25,#ff8a78);--put:light-dark(#0f8a5f,#3cc493);--putTint:light-dark(#dff3ea,#123b2d);--coralTint:light-dark(#ffe6e1,#40201b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(20px,3vw,36px) max(4vw,16px)}
+.desk{background:var(--desk);color:#fff}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.title{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px}
+.title h1{font-size:clamp(30px,4vw,44px)}
+#status{color:var(--lime);font-size:15px}
+form#ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px 12px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--lime)}
+input,select,button,textarea{font:inherit;font-size:16px}
+.desk input,.desk select{height:44px;border-radius:8px;border:1px solid #5b8f84;background:#063a32;color:#fff;padding:0 10px}
+.desk input[type=file]{padding:9px 8px;font-size:14px}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{height:44px;border-radius:8px;border:0;padding:0 18px;font-weight:600;cursor:pointer}
+.go{background:var(--lime);color:#00332b}
+.go:hover{background:#fff}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.ghost:hover{background:var(--panel)}
+.btn:disabled{opacity:.55;cursor:wait}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:18px}
+nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px 8px 0 0;font-weight:600;background:var(--desk2)}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.desk .bar{margin:-1px 0 0}
+#note{display:none;margin-top:12px;padding:10px 14px;border-radius:8px;background:#063a32;color:var(--lime);font-size:14px}
+#note.show{display:block}
+#note.err{background:var(--coral);color:#2b0700}
+code{font-size:14px;overflow-wrap:anywhere}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:stretch}
+.ticket{border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--panel);display:flex;flex-direction:column;gap:14px}
+.verdict{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.verdict h2{font-size:clamp(28px,3.4vw,40px)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:14px;font-weight:600;white-space:nowrap}
+.bull{background:var(--putTint);color:var(--put)}.bear{background:var(--coralTint);color:var(--coralInk)}.neu{background:var(--line);color:var(--ink)}
+.trade h2{color:var(--put)}.wait h2{color:var(--coralInk)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px}
+.fg{border-top:2px solid var(--line);padding-top:6px}
+.fg b{display:block;font:700 clamp(19px,2vw,23px)/1.2 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.fg span{font-size:13px;color:var(--mute)}
+.loss b{color:var(--coralInk)}.prof b{color:var(--put)}
+ul.rules{margin:0;padding-left:20px}ul.rules li{margin:3px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.pic{display:flex;flex-direction:column;gap:8px}
+.pic h3,.sec h3{font-size:20px}
+.cap{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fig{position:relative;min-height:340px;flex:1}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12.5px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.sec{margin-top:34px;display:grid;gap:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.an{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.2em;gap:4px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.an .tr{position:relative;height:14px;background:var(--panel);border-radius:3px}
+.an .tr::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mute)}
+.an .bx{position:absolute;top:0;bottom:0;border-radius:3px}
+.an small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.an .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.warn{border-left:4px solid var(--coral);padding:8px 12px;background:var(--coralTint);border-radius:0 8px 8px 0;font-size:15px}
+.fine{font-size:13px;color:var(--mute)}
+textarea{width:100%;min-height:76px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+.ex{display:flex;flex-wrap:wrap;gap:6px}
+.ex button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px}
+.big{font:700 clamp(36px,6vw,64px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
+.scroll{overflow-x:auto}
+.empty{color:var(--mute);padding:18px 0}
+@media(max-width:900px){.grid,.two{grid-template-columns:minmax(0,1fr)}.fig{min-height:420px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.ticket{padding:14px}.an{grid-template-columns:5.5em minmax(0,1fr) 3em}}
+@media(prefers-reduced-motion:no-preference){.ticket{transition:box-shadow .3s}.flash{box-shadow:0 0 0 3px var(--lime)}}
+</style>
+</head>
+<body>
+<header class="desk band">
+ <div class="wrap top">
+  <div class="title"><h1>NSE options desk</h1><span id="status">Pick a symbol and data, then Get signal</span></div>
+  <form id="ctl">
+   <label>Symbol<select id="sym"><option>NIFTY</option><option>BANKNIFTY</option><option>FINNIFTY</option><option>MIDCPNIFTY</option></select></label>
+   <label>Data<select id="src"><option value="live">Live NSE</option><option value="csv">NSE CSV file</option><option value="json">NSE JSON file</option><option value="demo">Sample data</option></select></label>
+   <label id="fileL" hidden>Option-chain file<input id="file" type="file" accept=".csv,.json"></label>
+   <label>Expiry<input id="expiry" type="date"></label>
+   <label>Spot (optional)<input id="spot" type="number" step="0.05" inputmode="decimal" placeholder="auto"></label>
+   <label>Capital (Rs)<input id="capital" type="number" step="1000" min="0" inputmode="numeric"></label>
+   <label>Risk per trade %<input id="risk" type="number" step="0.5" min="0.5" max="10" value="2"></label>
+   <label>Style<select id="style"><option value="auto">Buy or sell spreads</option><option value="buyer_only">Buying only</option></select></label>
+   <button class="btn go" id="run" type="submit">Get signal</button>
+  </form>
+  <div id="note" role="status"></div>
+  <nav class="bar"><a href="#signal" data-v="signal">Signal</a><a href="#exit" data-v="exit">Exit check</a><a href="#paper" data-v="paper">Paper trades</a></nav>
+ </div>
+</header>
+
+<main class="band"><div class="wrap">
+ <section id="v-signal" class="view">
+  <div class="grid">
+   <div class="ticket" id="ticket"><p class="empty">No signal yet.</p></div>
+   <div class="pic">
+    <h3 id="oiTitle">Open interest by strike</h3>
+    <div class="cap"><span><b style="color:var(--put)">Put OI</b> on the left = support</span><span><b style="color:var(--coralInk)">Call OI</b> on the right = resistance</span></div>
+    <div class="fig" id="oiFig"><svg id="oi" role="img" aria-label="Open interest ladder"></svg></div>
+    <div class="fine" id="oiKey">Dark inner bars show today's change in OI. Dashed line is spot.</div>
+   </div>
+  </div>
+  <div class="sec two">
+   <div><h3 id="payTitle">Profit or loss at expiry</h3><div class="fig" style="min-height:300px"><svg id="pay" role="img" aria-label="Payoff at expiry"></svg></div></div>
+   <div><h3>Why: six analysts, bearish to bullish</h3><div id="analysts"></div></div>
+  </div>
+  <div class="sec"><h3>Option chain reading</h3><div class="figs" id="chainFigs"></div></div>
+  <div class="sec" id="warnings"></div>
+ </section>
+
+ <section id="v-exit" class="view">
+  <div class="two">
+   <div class="ticket">
+    <h2 style="font-size:30px">Should I exit?</h2>
+    <p class="fine" style="margin:0">Write your open position. Same symbol, data and expiry as the band above.</p>
+    <label for="pos" style="color:var(--mute)">Position</label>
+    <textarea id="pos">BUY 26200 CE @ 140 x 1</textarea>
+    <div class="ex" id="posEx"><button type="button">BUY 26200 CE @ 140 x 1</button><button type="button">SELL 25900 PE @ 80 x 1; BUY 25700 PE @ 35 x 1</button><button type="button">BUY 26000 PE @ 95 x 2</button></div>
+    <div class="acts"><button class="btn go" id="chk" type="button" style="background:var(--desk);color:#fff">Check exit</button></div>
+   </div>
+   <div id="revOut"><p class="empty">The answer appears here: EXIT, BOOK PARTIAL or HOLD, with the reason and a trailing stop.</p></div>
+  </div>
+ </section>
+
+ <section id="v-paper" class="view">
+  <div class="acts" style="margin-bottom:16px"><button class="btn ghost" id="pOpen" type="button">Log current signal as paper trade</button><button class="btn ghost" id="pMark" type="button">Check open trades now</button></div>
+  <div class="figs" id="pFigs"></div>
+  <div class="sec"><h3>Open</h3><div class="scroll" id="pOpenT"></div></div>
+  <div class="sec"><h3>Closed</h3><div class="scroll" id="pClosedT"></div></div>
+  <p class="fine">Paper P&amp;L excludes charges (about Rs 100-200 per spread round trip). Trade on paper for 3-4 weeks before using real money.</p>
+ </section>
+ <p class="fine" style="margin-top:32px">Educational tool, not SEBI-registered advice. It never places orders: you place them in your broker app. Options can lose the whole premium quickly.</p>
+</div></main>
+
+<script>
+window.DEMO = null;
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = (x, d = 0) => x == null || isNaN(x) ? '-' : Number(x).toLocaleString('en-IN', {minimumFractionDigits: d, maximumFractionDigits: d});
+const rs = x => x == null ? '-' : 'Rs ' + num(x);
+const S = {mode: 'live', sig: null, paper: null};
+const FIELDS = ['sym', 'src', 'expiry', 'spot', 'capital', 'risk', 'style'];
+
+function note(msg, err) { const n = $('note'); n.textContent = msg || ''; n.className = msg ? 'show' + (err ? ' err' : '') : ''; }
+function save() { try { localStorage.setItem('nseDesk', JSON.stringify(Object.fromEntries(FIELDS.map(f => [f, $(f).value])))); } catch (e) {} }
+function restore() { try { const v = JSON.parse(localStorage.getItem('nseDesk') || '{}'); FIELDS.forEach(f => { if (v[f] != null && v[f] !== '') $(f).value = v[f]; }); } catch (e) {} }
+
+function body(extra) {
+  return Object.assign({symbol: $('sym').value, source: $('src').value, expiry: $('expiry').value, spot: $('spot').value,
+    capital: $('capital').value, risk_pct: $('risk').value, style: $('style').value, file_text: S.fileText || ''}, extra || {});
+}
+async function api(path, data) {
+  const r = await fetch(path, data ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)} : {});
+  const j = await r.json().catch(() => ({error: 'Bad response from the local server'}));
+  if (!r.ok || j.error) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+function busy(btn, on) { btn.disabled = on; if (on) { btn.dataset.t = btn.textContent; btn.textContent = 'Working...'; } else if (btn.dataset.t) btn.textContent = btn.dataset.t; }
+
+/* ---------- views ---------- */
+function show() {
+  const v = (location.hash || '#signal').slice(1);
+  const name = ['signal', 'exit', 'paper'].includes(v) ? v : 'signal';
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + name));
+  document.querySelectorAll('nav a').forEach(a => { if (a.dataset.v !== name) a.removeAttribute('aria-current'); else a.setAttribute('aria-current', 'page'); });
+  if (name === 'paper') loadPaper();
+}
+
+/* ---------- signal ---------- */
+function viewChip(v) { const c = v.view === 'BULLISH' ? 'bull' : v.view === 'BEARISH' ? 'bear' : 'neu'; return `<span class="chip ${c}">${esc(v.view)} · ${esc(v.confidence)}/100</span>`; }
+function renderSignal(s) {
+  S.sig = s;
+  const a = s.analysis, v = s.view, vol = s.vol, p = s.plan, z = s.size;
+  $('status').textContent = `${s.symbol} ${num(s.spot, 1)} · expiry ${s.expiry} (${num(s.dte, 1)} days) · market ${s.market.split(' ')[0]} · ${s.source}`;
+  let h = '';
+  const trade = s.decision === 'TRADE';
+  h += `<div class="verdict ${trade ? 'trade' : 'wait'}"><h2>${trade ? esc(p.name.split(' (')[0]) : 'Wait. No trade'}</h2>${viewChip(v)}<span class="chip neu">IV ${esc(vol.label)}${vol.iv_rank != null ? ' · rank ' + esc(vol.iv_rank) : ''}</span></div>`;
+  if (trade) {
+    h += `<div class="scroll"><table><thead><tr><th>Order</th><th>Strike</th><th class="n">Lots</th><th class="n">Price</th></tr></thead><tbody>` +
+      p.legs.map(l => `<tr><td><b style="color:${l.action === 'BUY' ? 'var(--put)' : 'var(--coralInk)'}">${esc(l.action)}</b></td><td>${esc(s.symbol)} ${num(l.strike)} ${esc(l.opt_type)}</td><td class="n">${esc(z.lots)}</td><td class="n">${num(l.price, 2)}</td></tr>`).join('') +
+      `</tbody></table></div>`;
+    h += `<div class="figs"><div class="fg"><b>${num(p.entry, 2)}</b><span>net ${p.kind === 'debit' ? 'debit (you pay)' : 'credit (you get)'}</span></div>` +
+      `<div class="fg loss"><b>${rs(z.max_loss_total)}</b><span>max loss</span></div>` +
+      `<div class="fg prof"><b>${z.max_profit_total ? rs(z.max_profit_total) : 'Open'}</b><span>max profit</span></div>` +
+      `<div class="fg"><b>${p.breakevens.map(b => num(b)).join(' / ')}</b><span>breakeven at expiry</span></div>` +
+      `<div class="fg"><b>${rs(p.fees_estimate)}</b><span>charges, round trip</span></div></div>`;
+    h += `<div><b>When to exit</b><ul class="rules">${p.exit.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>`;
+    h += `<div class="acts"><button class="btn ghost" type="button" id="cpy">Copy order</button><button class="btn ghost" type="button" id="useEx">Track exit for this trade</button><button class="btn ghost" type="button" id="logP">Log as paper trade</button></div>`;
+  } else {
+    h += `<ul class="rules">${s.why_wait.map(w => `<li>${esc(w)}</li>`).join('')}</ul>`;
+    if (p && p.ok) h += `<p class="fine">Setup seen but not taken: ${esc(p.name)}: ${p.legs.map(l => esc(`${l.action} ${l.strike} ${l.opt_type} @ ${l.price}`)).join(', ')}</p>`;
+  }
+  h += `<p class="fine" style="margin:0">Lot size ${esc(s.lot_size)} · risk budget ${z ? rs(z.risk_budget) : '-'} · ${esc(s.time)}</p>`;
+  const t = $('ticket'); t.innerHTML = h; t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 600);
+  if (trade) {
+    $('cpy').onclick = () => { const txt = p.legs.map(l => `${l.action} ${z.lots} lot ${s.symbol} ${s.expiry} ${l.strike} ${l.opt_type} @ ${l.price}`).join('\n');
+      navigator.clipboard.writeText(txt).then(() => note('Order copied. Place it yourself in your broker app.'), () => note(txt)); };
+    $('useEx').onclick = () => { $('pos').value = p.legs.map(l => `${l.action} ${l.strike} ${l.opt_type} @ ${l.price} x ${z.lots || 1}`).join('; '); location.hash = '#exit'; };
+    $('logP').onclick = paperOpen;
+  }
+  $('analysts').innerHTML = s.components.map(c => {
+    const w = Math.abs(c.score) * 50, left = c.score >= 0 ? 50 : 50 - w;
+    return `<div class="an"><b>${esc(c.name.replace('_', ' '))}</b><div class="tr"><div class="bx" style="left:${left}%;width:${w}%;background:${c.score >= 0 ? 'var(--put)' : 'var(--coral)'}"></div></div><span class="v">${c.score >= 0 ? '+' : ''}${num(c.score, 2)}</span><small>${esc(c.note)} · weight ${num(c.weight, 2)}</small></div>`;
+  }).join('') + `<p class="fine">Combined score ${num(v.score, 2)}: at least +0.20 is bullish, -0.20 or lower is bearish. Below 60 confidence the answer is wait.</p>`;
+  const r1 = a.range_1sd;
+  const F = [['PCR (OI)', num(a.pcr_oi, 2)], ['PCR (volume)', num(a.pcr_vol, 2)], ['Max pain', num(a.max_pain)],
+    ['Support', (a.support || []).map(x => num(x)).join(', ') || '-'], ['Resistance', (a.resistance || []).map(x => num(x)).join(', ') || '-'],
+    ['ATM IV', a.atm_iv ? num(a.atm_iv, 1) + '%' : '-'], ['ATM straddle', num(a.straddle, 1)],
+    ['1-SD range to expiry', r1 ? num(r1[0]) + '-' + num(r1[1]) : '-'], ['India VIX', vol.vix ? num(vol.vix, 1) : '-']];
+  $('chainFigs').innerHTML = F.map(([k, x]) => `<div class="fg"><b>${esc(x)}</b><span>${esc(k)}</span></div>`).join('');
+  const W = s.warnings || [], D = s.data_notes || [];
+  $('warnings').innerHTML = (W.length ? '<h3>Warnings</h3>' + W.map(w => `<div class="warn">${esc(w)}</div>`).join('') : '') +
+    (D.length ? `<p class="fine">Data: ${D.map(esc).join(' · ')}</p>` : '');
+  $('oiTitle').textContent = `${s.symbol} open interest, ${s.expiry} expiry`;
+  drawOI(); drawPay();
+}
+
+/* OI ladder: one row per strike */
+function drawOI() {
+  const svg = $('oi'), s = S.sig; if (!s) return;
+  const W = svg.clientWidth, H = svg.clientHeight, rows = s.chain_rows || [];
+  if (!rows.length || W < 50) { svg.innerHTML = ''; return; }
+  const mid = W / 2, lab = W < 520 ? 52 : 64, side = mid - lab / 2 - 4, top = 6, rh = (H - top - 6) / rows.length;
+  const max = Math.max(...rows.map(r => Math.max(r.ce_oi, r.pe_oi)), 1);
+  const legs = s.plan && s.plan.ok ? s.plan.legs : [];
+  const a = s.analysis, y = i => top + i * rh;
+  let g = '';
+  rows.forEach((r, i) => {
+    const pw = r.pe_oi / max * side, cw = r.ce_oi / max * side, bh = Math.max(rh - 3, 1);
+    const pc = Math.max(r.pe_chg, 0) / max * side, cc = Math.max(r.ce_chg, 0) / max * side;
+    g += `<rect x="${mid - lab / 2 - pw}" y="${y(i) + 1}" width="${pw}" height="${bh}" fill="var(--put)" opacity=".8"/>`;
+    g += `<rect x="${mid + lab / 2}" y="${y(i) + 1}" width="${cw}" height="${bh}" fill="var(--coral)" opacity=".85"/>`;
+    if (pc) g += `<rect x="${mid - lab / 2 - pc}" y="${y(i) + 1 + bh * .3}" width="${pc}" height="${bh * .4}" fill="var(--ink)" opacity=".55"/>`;
+    if (cc) g += `<rect x="${mid + lab / 2}" y="${y(i) + 1 + bh * .3}" width="${cc}" height="${bh * .4}" fill="var(--ink)" opacity=".55"/>`;
+    const isAtm = r.k === a.atm, every = rh < 13 ? 2 : 1;
+    const mine = legs.filter(l => l.strike === r.k), mp = r.k === a.max_pain;
+    if (mine.length) g += `<rect x="${mid - lab / 2 + 1}" y="${y(i) + .5}" width="${lab - 2}" height="${rh - 1}" rx="4" fill="var(--bg)" stroke="${mine[0].action === 'BUY' ? 'var(--put)' : 'var(--coralInk)'}" stroke-width="2"/>`;
+    if (i % every === 0 || isAtm || mine.length || mp) g += `<text x="${mid}" y="${y(i) + rh / 2 + 4}" text-anchor="middle" style="font-weight:${isAtm || mine.length ? 700 : 400}">${esc(num(r.k))}${mp ? ' •' : ''}</text>`;
+  });
+  const ks = rows.map(r => r.k), yOf = k => { let j = ks.findIndex(x => x >= k); if (j <= 0) return top + rh / 2; const f = (k - ks[j - 1]) / (ks[j] - ks[j - 1]); return y(j - 1) + rh / 2 + f * rh; };
+  const ys = yOf(s.spot);
+  g += `<line x1="0" x2="${W}" y1="${ys}" y2="${ys}" stroke="var(--ink)" stroke-dasharray="5 4"/><text x="${W - 2}" y="${ys - 5}" text-anchor="end" style="font-weight:600">spot ${esc(num(s.spot))}</text>`;
+  svg.innerHTML = g;
+  $('oiKey').textContent = 'Dark inner bars: today\'s change in OI. Dashed line: spot. • marks max pain ' + num(a.max_pain) + '.' +
+    (legs.length ? ' Boxed strikes are your trade: ' + legs.map(l => `${l.action} ${num(l.strike)} ${l.opt_type}`).join(', ') + '.' : '');
+}
+
+/* payoff at expiry for the planned trade */
+function drawPay() {
+  const svg = $('pay'), s = S.sig; if (!s) return;
+  const W = svg.clientWidth, H = svg.clientHeight, p = s.plan;
+  if (!p || !p.ok) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" style="fill:var(--mute)">No trade, so nothing to plot</text>`; $('payTitle').textContent = 'Profit or loss at expiry'; return; }
+  const q = s.lot_size * Math.max(s.size.lots, 1), sd = s.analysis.one_sd_move || s.spot * .03;
+  const lo = s.spot - 2.2 * sd, hi = s.spot + 2.2 * sd, N = 160;
+  const pnl = x => p.legs.reduce((t, l) => { const iv = l.opt_type === 'CE' ? Math.max(x - l.strike, 0) : Math.max(l.strike - x, 0); return t + (l.action === 'BUY' ? iv - l.price : l.price - iv) * q; }, 0);
+  const pts = Array.from({length: N + 1}, (_, i) => { const x = lo + (hi - lo) * i / N; return [x, pnl(x)]; });
+  const ymax = Math.max(...pts.map(t => t[1]), 1), ymin = Math.min(...pts.map(t => t[1]), -1);
+  const L = 8, R = 8, T = 22, B = 30, X = x => L + (x - lo) / (hi - lo) * (W - L - R), Y = v => T + (ymax - v) / (ymax - ymin) * (H - T - B);
+  const area = f => `M${X(lo)},${Y(0)} ` + pts.map(([x, v]) => `L${X(x)},${Y(f(v))}`).join(' ') + ` L${X(hi)},${Y(0)}Z`;
+  let g = `<path d="${area(v => Math.max(v, 0))}" fill="var(--putTint)"/><path d="${area(v => Math.min(v, 0))}" fill="var(--coralTint)"/>`;
+  g += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)"/>`;
+  g += `<path d="M${pts.map(([x, v]) => `${X(x)},${Y(v)}`).join(' L')}" fill="none" stroke="var(--ink)" stroke-width="2.2"/>`;
+  g += `<line x1="${X(s.spot)}" x2="${X(s.spot)}" y1="${T - 8}" y2="${H - B}" stroke="var(--ink)" stroke-dasharray="5 4"/><text x="${X(s.spot)}" y="${T - 10}" text-anchor="middle">spot</text>`;
+  p.breakevens.forEach(b => { if (b > lo && b < hi) g += `<circle cx="${X(b)}" cy="${Y(0)}" r="4" fill="var(--ink)"/><text x="${X(b)}" y="${Y(0) + 18}" text-anchor="middle">BE ${esc(num(b))}</text>`; });
+  const ticks = W < 520 ? 3 : 5;
+  for (let i = 0; i <= ticks; i++) { const x = lo + (hi - lo) * i / ticks; g += `<text x="${X(x)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === ticks ? 'end' : 'middle'}" style="fill:var(--mute)">${esc(num(Math.round(x / 50) * 50))}</text>`; }
+  g += `<text x="${L}" y="${Y(ymax) - 6 < 12 ? 12 : Y(ymax) - 6}" style="fill:var(--put);font-weight:600">${esc(rs(ymax))}</text><text x="${L}" y="${Math.min(Y(ymin) + 16, H - B - 4)}" style="fill:var(--coralInk);font-weight:600">${esc(rs(ymin))}</text>`;
+  svg.innerHTML = g;
+  $('payTitle').textContent = `Profit or loss at expiry, ${s.size.lots || 1} lot`;
+}
+const roOI = new ResizeObserver(drawOI); roOI.observe($('oiFig'));
+const roPay = new ResizeObserver(drawPay); roPay.observe($('pay').parentNode);
+
+async function getSignal(ev) {
+  ev && ev.preventDefault(); save();
+  if (S.mode === 'preview') { renderSignal(window.DEMO.signal); note('Preview with built-in sample data (not market prices). On your computer run: python -m nse_options_agent ui'); return; }
+  const btn = $('run'); busy(btn, true); note('Fetching data and running the engine...');
+  try { renderSignal(await api('/api/signal', body())); note(''); location.hash = '#signal'; }
+  catch (e) { note(e.message, true); } finally { busy(btn, false); }
+}
+
+/* ---------- exit check ---------- */
+function renderReview(r) {
+  const col = r.action === 'EXIT' ? 'var(--coralInk)' : r.action === 'HOLD' ? 'var(--put)' : 'var(--ink)';
+  if (!r.kind) { $('revOut').innerHTML = `<div class="big" style="color:${col}">${esc(r.action)}</div><ul class="rules">${r.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`; return; }
+  $('revOut').innerHTML = `<div class="big" style="color:${col}">${esc(r.action)}</div>
+   <ul class="rules" style="margin:14px 0">${r.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+   <div class="figs"><div class="fg ${r.pnl_total >= 0 ? 'prof' : 'loss'}"><b>${r.pnl_total >= 0 ? '+' : ''}${rs(r.pnl_total)}</b><span>P&amp;L now</span></div>
+   <div class="fg"><b>${num(r.entry_net, 2)} → ${num(r.current_net, 2)}</b><span>${esc(r.kind)} value, entry to now</span></div>
+   <div class="fg"><b>${r.trail_stop ? num(r.trail_stop, 2) : '-'}</b><span>trailing stop</span></div>
+   <div class="fg"><b>${num(r.dte, 1)}</b><span>days to expiry</span></div></div>
+   <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Leg</th><th class="n">Exit price now</th></tr></thead><tbody>${Object.entries(r.current_prices).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${num(v, 2)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+async function checkExit() {
+  if (S.mode === 'preview') {
+    if ($('pos').value.trim() !== window.DEMO.position) { $('pos').value = window.DEMO.position; note('Preview can only check its sample trade. On your computer run: python -m nse_options_agent ui'); }
+    renderReview(window.DEMO.review); return;
+  }
+  const btn = $('chk'); busy(btn, true); note('');
+  try { const j = await api('/api/review', body({position: $('pos').value})); renderReview(j.review); renderSignal(j.signal); }
+  catch (e) { note(e.message, true); } finally { busy(btn, false); }
+}
+
+/* ---------- paper ---------- */
+function legsTxt(t) { return t.legs.map(l => `${l.action} ${num(l.strike)}${l.opt_type} @ ${num(l.price, 2)}`).join(' | '); }
+function renderPaper(P) {
+  S.paper = P; const st = P.stats;
+  $('pFigs').innerHTML = [['Open', st.open], ['Closed', st.closed], ['Win rate', st.win_rate == null ? '-' : st.win_rate + '%'],
+    ['Net P&L', rs(st.net_pnl)], ['Profit factor', st.profit_factor ?? '-']].map(([k, v]) => `<div class="fg"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
+  const tbl = (rows, closed) => rows.length ? `<table class="stack"><thead><tr><th>Id</th><th>Trade</th><th>Legs</th><th>Expiry</th><th class="n">${closed ? 'P&L' : 'Last P&L'}</th></tr></thead><tbody>` +
+    rows.map(t => `<tr><td>${esc(t.id)}</td><td>${esc(t.symbol)} ${esc(t.strategy.replace(/_/g, ' ').toLowerCase())} x${esc(t.lots)}</td><td>${esc(legsTxt(t))}</td><td>${esc(t.expiry)}</td><td class="n">${esc(closed ? rs(t.pnl) : rs((t.last_mark || {}).pnl))}</td></tr>`).join('') + '</tbody></table>'
+    : `<p class="empty">${closed ? 'No closed trades yet.' : 'No open paper trades. Get a signal, then log it.'}</p>`;
+  $('pOpenT').innerHTML = tbl(P.open, false); $('pClosedT').innerHTML = tbl(P.closed, true);
+}
+async function loadPaper() {
+  if (S.mode === 'preview') return renderPaper(window.DEMO.paper);
+  try { renderPaper(await api('/api/paper')); } catch (e) { note(e.message, true); }
+}
+async function paperOpen() {
+  if (S.mode === 'preview') { note('Logging paper trades works in the local app.'); location.hash = '#paper'; return; }
+  try { const j = await api('/api/paper/open', body()); renderPaper(j.paper); note(`Paper trade ${j.trade.id} logged.`); location.hash = '#paper'; } catch (e) { note(e.message, true); }
+}
+async function paperMark() {
+  if (S.mode === 'preview') return note('Checking paper trades works in the local app.');
+  const btn = $('pMark'); busy(btn, true);
+  try { const j = await api('/api/paper/mark', body()); renderPaper(j.paper); note(j.messages.length ? j.messages.map(m => m.split('\n').slice(0, 3).join(' ')).join(' | ') : 'No open trades for this symbol.'); }
+  catch (e) { note(e.message, true); } finally { busy(btn, false); }
+}
+
+/* ---------- wiring ---------- */
+function srcChanged() { const up = ['csv', 'json'].includes($('src').value); $('fileL').hidden = !up; }
+$('src').addEventListener('change', srcChanged);
+$('file').addEventListener('change', () => { const f = $('file').files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { S.fileText = r.result; note(`Loaded ${f.name}. For a CSV, set the expiry date.`); }; r.readAsText(f); });
+$('ctl').addEventListener('submit', getSignal);
+$('chk').addEventListener('click', checkExit);
+$('pOpen').addEventListener('click', paperOpen);
+$('pMark').addEventListener('click', paperMark);
+$('posEx').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') $('pos').value = e.target.textContent; });
+addEventListener('hashchange', show);
+
+async function start() {
+  restore(); srcChanged();
+  try {
+    const p = await api('/api/ping');
+    if (!$('capital').value) $('capital').value = p.capital;
+    if (!localStorage.getItem('nseDesk')) { $('risk').value = p.risk_pct; $('style').value = p.style; }
+  } catch (e) {
+    if (!window.DEMO) { note('Local server not reachable. Start it with: python -m nse_options_agent ui', true); show(); return; }
+    S.mode = 'preview';
+    $('src').value = 'demo'; $('sym').value = 'NIFTY'; $('capital').value = window.DEMO.capital; srcChanged();
+    $('pos').value = window.DEMO.position;
+    renderSignal(window.DEMO.signal); renderReview(window.DEMO.review);
+    note('Preview with built-in sample data (not market prices). For live NSE data run on your computer: python -m nse_options_agent ui');
+  }
+  show();
+}
+start();
+}
+</script>
+</body>
+</html>

@@ -79,6 +79,12 @@ def _main(argv=None):
 
     sub.add_parser("demo", help="run on bundled sample data")
 
+    u = sub.add_parser("ui", help="open the web dashboard (local only)")
+    u.add_argument("--port", type=int, default=8765)
+    u.add_argument("--host", default="127.0.0.1", help="keep 127.0.0.1 unless you know why")
+    u.add_argument("--no-browser", action="store_true")
+    u.add_argument("--export-preview", metavar="FILE", help="write a static HTML preview with sample results and exit")
+
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
     if args.capital:
@@ -131,6 +137,13 @@ def _main(argv=None):
     if args.cmd == "bot":
         from .bot import run_bot
         return run_bot(cfg, once=args.once)
+
+    if args.cmd == "ui":
+        from .web import export_preview, serve
+        if args.export_preview:
+            print("Wrote", export_preview(cfg, args.export_preview))
+            return 0
+        return serve(cfg, args.host, args.port, open_browser=not args.no_browser)
 
     if args.cmd == "demo":
         kw = dict(csv=os.path.join(SAMPLES, "NIFTY_option_chain_sample.csv"), expiry="2026-12-15",
