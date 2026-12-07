@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSE Options Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a trading desk tool, dense and exact. Runs itself: the page watches, it does not ask for files
+   IDEA a broker's dealing ticket clipped beside the option-chain ladder
+   PICTURE the OI ladder: put OI left (support), call OI right (resistance), spot, max pain and your strikes marked
+   COLOUR deep green ground for the desk band, white below, lime-white text, coral for calls/loss/trouble, green for puts/profit
+   TYPE Inter Tight 700 + Inter
+   LAYOUT band with controls; ticket left + ladder right; payoff + analysts below; stacks to ticket, ladder, rest on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1613);--ink:light-dark(#0e1a17,#e7f1ec);--mute:light-dark(#4d5c57,#9db2aa);--line:light-dark(#d9e3df,#22352f);--panel:light-dark(#f3f8f5,#11211c);--desk:#00463c;--desk2:#0a5a4d;--lime:#e6f5c8;--coral:#ff6f59;--coralInk:light-dark(#c63a25,#ff8a78);--put:light-dark(#0f8a5f,#3cc493);--putTint:light-dark(#dff3ea,#123b2d);--coralTint:light-dark(#ffe6e1,#40201b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(20px,3vw,36px) max(4vw,16px)}
+.desk{background:var(--desk);color:#fff}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.title{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px}
+.title h1{font-size:clamp(30px,4vw,44px)}
+#status{color:var(--lime);font-size:15px}
+form#ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px 12px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--lime)}
+input,select,button,textarea{font:inherit;font-size:16px}
+.desk input,.desk select{height:44px;border-radius:8px;border:1px solid #5b8f84;background:#063a32;color:#fff;padding:0 10px}
+.desk input[type=file]{padding:9px 8px;font-size:14px}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{height:44px;border-radius:8px;border:0;padding:0 18px;font-weight:600;cursor:pointer}
+.go{background:var(--lime);color:#00332b}
+.go:hover{background:#fff}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.ghost:hover{background:var(--panel)}
+.btn:disabled{opacity:.55;cursor:wait}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:18px}
+nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px 8px 0 0;font-weight:600;background:var(--desk2)}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.desk .bar{margin:-1px 0 0}
+.live{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px;color:var(--lime)}
+.dot{width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle;background:#7a8f89;display:inline-block}
+.dot.on{background:#7dff9a;box-shadow:0 0 0 4px rgba(125,255,154,.18)}
+.small{height:36px;padding:0 14px;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));gap:10px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:10px;background:#063a32;border:1px solid #2e6a5e;color:#fff;min-height:96px}
+.card:hover{border-color:var(--lime)}
+.card[aria-pressed=true]{background:var(--lime);color:#00332b;border-color:var(--lime)}
+.card .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px}
+.card b{font:700 18px/1.2 "Inter Tight",Inter,sans-serif}
+.card .px{font-variant-numeric:tabular-nums;font-size:15px}
+.card .vd{font-weight:700;font-size:15px}
+.card .sub{font-size:13px;opacity:.85}
+.card .tr2{color:#7dff9a}.card[aria-pressed=true] .tr2{color:#0b6b48}
+.card .er{color:#ffb3a6}.card[aria-pressed=true] .er{color:#a3271a}
+.feed{display:grid;gap:10px}
+.ev{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ev time{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ev pre{margin:0;white-space:pre-wrap;font:14px/1.45 Inter,system-ui,sans-serif}
+.ev .k{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.k.trade{color:var(--put)}.k.exit,.k.error{color:var(--coralInk)}.k.review,.k.wait{color:var(--mute)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px 14px;align-items:end}
+.form label{color:var(--mute)}
+.form input,.form select{height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.ok{color:var(--put);font-weight:600}.no{color:var(--coralInk);font-weight:600}
+.chk{flex-direction:row;align-items:center;gap:8px;height:44px}
+.chk input{width:20px;height:20px}
+#note{display:none;margin-top:12px;padding:10px 14px;border-radius:8px;background:#063a32;color:var(--lime);font-size:14px}
+#note.show{display:block}
+#note.err{background:var(--coral);color:#2b0700}
+code{font-size:14px;overflow-wrap:anywhere}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:stretch}
+.ticket{border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--panel);display:flex;flex-direction:column;gap:14px}
+.verdict{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.verdict h2{font-size:clamp(28px,3.4vw,40px)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:14px;font-weight:600;white-space:nowrap}
+.bull{background:var(--putTint);color:var(--put)}.bear{background:var(--coralTint);color:var(--coralInk)}.neu{background:var(--line);color:var(--ink)}
+.trade h2{color:var(--put)}.wait h2{color:var(--coralInk)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px}
+.fg{border-top:2px solid var(--line);padding-top:6px}
+.fg b{display:block;font:700 clamp(19px,2vw,23px)/1.2 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.fg span{font-size:13px;color:var(--mute)}
+.loss b{color:var(--coralInk)}.prof b{color:var(--put)}
+ul.rules{margin:0;padding-left:20px}ul.rules li{margin:3px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.pic{display:flex;flex-direction:column;gap:8px}
+.pic h3,.sec h3{font-size:20px}
+.cap{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fig{position:relative;min-height:340px;flex:1}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12.5px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.sec{margin-top:34px;display:grid;gap:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.an{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.2em;gap:4px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.an .tr{position:relative;height:14px;background:var(--panel);border-radius:3px}
+.an .tr::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mute)}
+.an .bx{position:absolute;top:0;bottom:0;border-radius:3px}
+.an small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.an .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.warn{border-left:4px solid var(--coral);padding:8px 12px;background:var(--coralTint);border-radius:0 8px 8px 0;font-size:15px}
+.fine{font-size:13px;color:var(--mute)}
+textarea{width:100%;min-height:76px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+.ex{display:flex;flex-wrap:wrap;gap:6px}
+.ex button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px}
+.big{font:700 clamp(36px,6vw,64px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
+.scroll{overflow-x:auto}
+.empty{color:var(--mute);padding:18px 0}
+@media(max-width:900px){.grid,.two{grid-template-columns:minmax(0,1fr)}.fig{min-height:420px}}
+@media(max-width:600px){.ev{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}th,td{padding:6px 4px}.ticket{padding:14px}.an{grid-template-columns:5.5em minmax(0,1fr) 3em}}
+@media(prefers-reduced-motion:no-preference){.ticket{transition:box-shadow .3s}.flash{box-shadow:0 0 0 3px var(--lime)}}
+</style>
+</head>
+<body>
+<header class="desk band">
+ <div class="wrap top">
+  <div class="title"><h1>NSE options desk</h1>
+   <div class="live"><span><span class="dot" id="dot"></span> <span id="status">Connecting...</span></span><button class="btn go small" id="refresh" type="button">Scan now</button></div>
+  </div>
+  <div class="cards" id="cards" aria-label="Watchlist"></div>
+  <div id="note" role="status"></div>
+  <nav class="bar"><a href="#signal" data-v="signal">Signal</a><a href="#activity" data-v="activity">Activity</a><a href="#exit" data-v="exit">Exit check</a><a href="#paper" data-v="paper">Paper trades</a><a href="#settings" data-v="settings">Settings</a></nav>
+ </div>
+</header>
+
+<main class="band"><div class="wrap">
+ <section id="v-signal" class="view">
+  <div class="grid">
+   <div class="ticket" id="ticket"><p class="empty">Waiting for the first scan.</p></div>
+   <div class="pic">
+    <h3 id="oiTitle">Open interest by strike</h3>
+    <div class="cap"><span><b style="color:var(--put)">Put OI</b> on the left = support</span><span><b style="color:var(--coralInk)">Call OI</b> on the right = resistance</span></div>
+    <div class="fig" id="oiFig"><svg id="oi" role="img" aria-label="Open interest ladder"></svg></div>
+    <div class="fine" id="oiKey">Dark inner bars show the change in OI. Dashed line is spot.</div>
+   </div>
+  </div>
+  <div class="sec two">
+   <div><h3 id="payTitle">Profit or loss at expiry</h3><div class="fig" style="min-height:300px"><svg id="pay" role="img" aria-label="Payoff at expiry"></svg></div></div>
+   <div><h3>Why: six analysts, bearish to bullish</h3><div id="analysts"></div></div>
+  </div>
+  <div class="sec"><h3>Option chain reading</h3><div class="figs" id="chainFigs"></div></div>
+  <div class="sec" id="warnings"></div>
+ </section>
+
+ <section id="v-activity" class="view">
+  <h2 style="font-size:30px;margin-bottom:6px">What the autopilot did</h2>
+  <p class="fine" style="margin:0 0 12px">New trade signals, paper trades opened and closed, exit warnings and data problems. The same messages go to Telegram if it is connected.</p>
+  <div class="feed" id="feed"></div>
+ </section>
+
+ <section id="v-exit" class="view">
+  <div class="two">
+   <div class="ticket">
+    <h2 style="font-size:30px">Should I exit?</h2>
+    <p class="fine" style="margin:0">For a trade you took in your broker app. Prices are fetched automatically.</p>
+    <label style="color:var(--mute)">Symbol<select id="xsym" style="height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px"></select></label>
+    <label for="pos" style="color:var(--mute)">Position</label>
+    <textarea id="pos">BUY 26200 CE @ 140 x 1</textarea>
+    <div class="ex" id="posEx"><button type="button">BUY 26200 CE @ 140 x 1</button><button type="button">SELL 25900 PE @ 80 x 1; BUY 25700 PE @ 35 x 1</button><button type="button">BUY 26000 PE @ 95 x 2</button></div>
+    <div class="acts"><button class="btn go" id="chk" type="button" style="background:var(--desk);color:#fff">Check exit</button></div>
+   </div>
+   <div id="revOut"><p class="empty">The answer appears here: EXIT, BOOK PARTIAL or HOLD, with the reason and a trailing stop.</p></div>
+  </div>
+ </section>
+
+ <section id="v-paper" class="view">
+  <p class="fine" style="margin:0 0 14px" id="pHow">Every new TRADE signal is logged here automatically and closed when an exit rule hits.</p>
+  <div class="figs" id="pFigs"></div>
+  <div class="sec"><h3>Open</h3><div class="scroll" id="pOpenT"></div></div>
+  <div class="sec"><h3>Closed</h3><div class="scroll" id="pClosedT"></div></div>
+  <p class="fine">Paper P&amp;L excludes charges (about Rs 100-200 per spread round trip). Run on paper for 3-4 weeks before using real money.</p>
+ </section>
+
+ <section id="v-settings" class="view">
+  <h2 style="font-size:30px;margin-bottom:14px">Settings</h2>
+  <form class="form" id="setF">
+   <label>Capital (Rs)<input id="capital" type="number" step="1000" min="1000" inputmode="numeric"></label>
+   <label>Max loss per trade, %<input id="risk" type="number" step="0.5" min="0.5" max="10"></label>
+   <label>Style<select id="style"><option value="auto">Buy or sell spreads</option><option value="buyer_only">Buying only</option></select></label>
+   <label>Scan every (minutes)<input id="interval" type="number" min="1" max="60"></label>
+   <label>Watchlist<input id="watch" placeholder="NIFTY BANKNIFTY"></label>
+   <label class="chk"><input id="autoPaper" type="checkbox"> Auto paper-trade</label>
+   <button class="btn go" type="submit" style="background:var(--desk);color:#fff">Save</button>
+  </form>
+  <div class="sec two">
+   <div>
+    <h3>Data: Groww Trade API</h3>
+    <p id="growwSt" class="fine"></p>
+    <p class="fine">Official and reliable. Groww app or web: Settings, Trading APIs, create a TOTP key. Needs Groww's Live Data subscription. With the TOTP key and secret the agent logs in again every morning by itself. Without Groww it uses the free NSE website.</p>
+    <form class="form" id="growwF">
+     <label>TOTP API key<input id="gKey" type="password" autocomplete="off"></label>
+     <label>TOTP secret<input id="gSec" type="password" autocomplete="off"></label>
+     <button class="btn ghost" type="submit">Save Groww keys</button>
+    </form>
+   </div>
+   <div>
+    <h3>Alerts: Telegram</h3>
+    <p id="tgSt" class="fine"></p>
+    <p class="fine">Create a bot with @BotFather, send it one message, then put its token and your chat id here.</p>
+    <form class="form" id="tgF">
+     <label>Bot token<input id="tTok" type="password" autocomplete="off"></label>
+     <label>Chat id<input id="tChat" autocomplete="off"></label>
+     <button class="btn ghost" type="submit">Save Telegram</button>
+    </form>
+   </div>
+  </div>
+  <p class="fine" style="margin-top:20px" id="keysNote">Keys are saved only on this computer, in ~/.nse-options-agent/secrets.json (readable by you only).</p>
+ </section>
+ <p class="fine" style="margin-top:32px">Educational tool, not SEBI-registered advice. It never places real orders: you place them in your broker app. Options can lose the whole premium quickly.</p>
+</div></main>
+
+<script>
+window.DEMO = {"state": {"now": "2026-12-07T11:00", "in_session": true, "running": true, "busy": false, "last_run": "2026-12-07T11:00", "next_run": "2026-12-07T11:05", "watchlist": ["NIFTY", "BANKNIFTY"], "interval_min": 5, "auto_paper": true, "signals": [{"symbol": "NIFTY", "time": "2026-12-07T11:00", "market": "open", "spot": 26150.0, "forward": 26188.1, "expiry": "2026-12-15", "dte": 8.19, "lot_size": 65, "source": "DEMO sample data", "view": {"score": 0.806, "view": "BULLISH", "confidence": 95, "conflict": false, "trend_score": 1.0, "oi_score": 0.7446666666666668, "evidence_weight": 0.9}, "components": [{"name": "trend", "score": 1.0, "weight": 0.35, "note": "price 26080 vs EMA20 25704 / EMA50 25143; Supertrend up; RSI 64; ADX 35 (trending)"}, {"name": "pcr", "score": 0.234, "weight": 0.15, "note": "PCR (OI) 1.08"}, {"name": "fresh_oi", "score": 1.0, "weight": 0.15, "note": "puts being written (+415,405) while calls unwind (-8,736)"}, {"name": "oi_flow", "score": 1.0, "weight": 0.15, "note": "OI build-up: 26100 CE: short covering, 26200 PE: short build-up (writing)"}, {"name": "range", "score": 0.4, "weight": 0.1, "note": "spot 26150 inside OI range 26000 (support) - 26500 (resistance)"}], "vol": {"label": "NORMAL", "method": "India VIX 11.6, 1-yr range 5.6-17.0", "iv_rank": 53, "vix": 11.6, "iv_percentile": 78, "extreme": false}, "analysis": {"spot": 26150.0, "forward": 26188.100000000002, "atm": 26200.0, "step": 50.0, "dte": 8.1875, "t_years": 0.02243150684931507, "atm_iv": 11.48, "straddle": 359.07, "one_sd_move": 450.27216753879424, "range_1sd": [25737.827832461207, 26638.372167538797], "pcr_oi": 1.0817585177247226, "pcr_vol": 1.1750243995317358, "pcr_chg_oi_near": null, "ce_chg_near": -8736.0, "pe_chg_near": 415405.0, "max_pain": 26200.0, "resistance": [26500.0, 26400.0], "support": [26000.0, 25900.0], "fresh_resistance": 26400.0, "fresh_support": 26100.0, "oi_flow": 1.0, "buildup_notes": ["26100 CE: short covering", "26200 PE: short build-up (writing)"], "iv_skew": 1.1999999999999993, "net_gex": -62852309078.12792, "total_ce_oi": 3075704.0, "total_pe_oi": 3327169.0}, "decision": "TRADE", "plan": {"ok": true, "strategy": "BULL_CALL_SPREAD", "name": "Bull Call Spread (buy CE, sell higher CE)", "legs": [{"action": "BUY", "opt_type": "CE", "strike": 26200.0, "price": 174.31, "lots": 1}, {"action": "SELL", "opt_type": "CE", "strike": 26500.0, "price": 61.01, "lots": 1}], "notes": ["short call at resistance wall 26500", "lot size 65"], "kind": "debit", "entry": 113.3, "max_loss": 113.3, "max_profit": 186.7, "risk_per_unit": 56.650000000000006, "breakevens": [26313.3], "exit": {"stop_value": 56.65, "target_value": 225.32, "rules": ["Exit if spread value falls to 56.65 (half the debit)", "Book profit when spread value reaches 225.32 (60% of max profit)", "Exit on expiry morning if not yet at target"]}, "fees_estimate": 130.48}, "size": {"lots": 1, "risk_budget": 6000.0, "risk_per_lot": 3682.0, "max_loss_total": 7364.0, "max_profit_total": 12136.0, "premium_total": 7364.0}, "warnings": [], "why_wait": [], "trend": {"available": true, "score": 1.0, "notes": ["price 26080 vs EMA20 25704 / EMA50 25143", "Supertrend up", "RSI 64", "ADX 35 (trending)"], "ema20": 25704.258969680806, "ema50": 25142.50795691838, "rsi": 64.23588784178764, "supertrend": 1, "adx": 34.87143997390969, "atr": 317.32707725630905, "hv20": 11.014319971052672, "last_close": 26080.0}, "data_notes": ["history from /home/runner/work/nse-options-agent/nse-options-agent/samples/NIFTY_daily_sample.csv", "VIX from /home/runner/work/nse-options-agent/nse-options-agent/samples/INDIAVIX_daily_sample.csv"], "chain_rows": [{"k": 25500.0, "ce_oi": 13500.0, "pe_oi": 48589.0, "ce_chg": -3153.0, "pe_chg": 860.0, "ce_ltp": 704.11, "pe_ltp": 16.95, "ce_iv": 12.52, "pe_iv": 12.52}, {"k": 25550.0, "ce_oi": 9000.0, "pe_oi": 40271.0, "ce_chg": -2779.0, "pe_chg": 1992.0, "ce_ltp": 658.01, "pe_ltp": 20.79, "ce_iv": 12.44, "pe_iv": 12.44}, {"k": 25600.0, "ce_oi": 9000.0, "pe_oi": 54732.0, "ce_chg": -2116.0, "pe_chg": 3522.0, "ce_ltp": 612.67, "pe_ltp": 25.37, "ce_iv": 12.36, "pe_iv": 12.36}, {"k": 25650.0, "ce_oi": 9000.0, "pe_oi": 80104.0, "ce_chg": -331.0, "pe_chg": 10300.0, "ce_ltp": 568.19, "pe_ltp": 30.82, "ce_iv": 12.28, "pe_iv": 12.28}, {"k": 25700.0, "ce_oi": 9000.0, "pe_oi": 115817.0, "ce_chg": -1079.0, "pe_chg": 10435.0, "ce_ltp": 524.7, "pe_ltp": 37.26, "ce_iv": 12.2, "pe_iv": 12.2}, {"k": 25750.0, "ce_oi": 30001.0, "pe_oi": 155611.0, "ce_chg": -6022.0, "pe_chg": 12772.0, "ce_ltp": 482.33, "pe_ltp": 44.82, "ce_iv": 12.12, "pe_iv": 12.12}, {"k": 25800.0, "ce_oi": 30006.0, "pe_oi": 190016.0, "ce_chg": -7004.0, "pe_chg": 19136.0, "ce_ltp": 441.22, "pe_ltp": 53.63, "ce_iv": 12.05, "pe_iv": 12.05}, {"k": 25850.0, "ce_oi": 30032.0, "pe_oi": 212140.0, "ce_chg": -6439.0, "pe_chg": 22006.0, "ce_ltp": 401.51, "pe_ltp": 63.84, "ce_iv": 11.98, "pe_iv": 11.98}, {"k": 25900.0, "ce_oi": 30147.0, "pe_oi": 221030.0, "ce_chg": -7414.0, "pe_chg": 27158.0, "ce_ltp": 363.33, "pe_ltp": 75.59, "ce_iv": 11.9, "pe_iv": 11.9}, {"k": 25950.0, "ce_oi": 30615.0, "pe_oi": 219316.0, "ce_chg": -7665.0, "pe_chg": 33549.0, "ce_ltp": 326.83, "pe_ltp": 89.02, "ce_iv": 11.83, "pe_iv": 11.83}, {"k": 26000.0, "ce_oi": 47264.0, "pe_oi": 223865.0, "ce_chg": -11031.0, "pe_chg": 34106.0, "ce_ltp": 292.14, "pe_ltp": 104.25, "ce_iv": 11.76, "pe_iv": 11.76}, {"k": 26050.0, "ce_oi": 37107.0, "pe_oi": 189778.0, "ce_chg": -13868.0, "pe_chg": 34950.0, "ce_ltp": 259.37, "pe_ltp": 121.42, "ce_iv": 11.69, "pe_iv": 11.69}, {"k": 26100.0, "ce_oi": 48654.0, "pe_oi": 162809.0, "ce_chg": -14498.0, "pe_chg": 38420.0, "ce_ltp": 228.65, "pe_ltp": 140.62, "ce_iv": 11.62, "pe_iv": 11.62}, {"k": 26150.0, "ce_oi": 70571.0, "pe_oi": 131265.0, "ce_chg": -12818.0, "pe_chg": 37608.0, "ce_ltp": 200.04, "pe_ltp": 161.94, "ce_iv": 11.55, "pe_iv": 11.55}, {"k": 26200.0, "ce_oi": 103099.0, "pe_oi": 100190.0, "ce_chg": 9705.0, "pe_chg": 40064.0, "ce_ltp": 173.62, "pe_ltp": 185.45, "ce_iv": 11.48, "pe_iv": 11.48}, {"k": 26250.0, "ce_oi": 140074.0, "pe_oi": 74018.0, "ce_chg": 9010.0, "pe_chg": 36761.0, "ce_ltp": 149.43, "pe_ltp": 211.19, "ce_iv": 11.42, "pe_iv": 11.42}, {"k": 26300.0, "ce_oi": 171264.0, "pe_oi": 54925.0, "ce_chg": 10328.0, "pe_chg": 34548.0, "ce_ltp": 127.48, "pe_ltp": 239.16, "ce_iv": 11.35, "pe_iv": 11.35}, {"k": 26350.0, "ce_oi": 189536.0, "pe_oi": 42733.0, "ce_chg": 7934.0, "pe_chg": 30207.0, "ce_ltp": 107.74, "pe_ltp": 269.35, "ce_iv": 11.29, "pe_iv": 11.29}, {"k": 26400.0, "ce_oi": 195161.0, "pe_oi": 35867.0, "ce_chg": 10825.0, "pe_chg": 24203.0, "ce_ltp": 90.18, "pe_ltp": 301.72, "ce_iv": 11.23, "pe_iv": 11.23}, {"k": 26450.0, "ce_oi": 192382.0, "pe_oi": 32438.0, "ce_chg": 3999.0, "pe_chg": 23050.0, "ce_ltp": 74.72, "pe_ltp": 336.18, "ce_iv": 11.16, "pe_iv": 11.16}, {"k": 26500.0, "ce_oi": 198521.0, "pe_oi": 45913.0, "ce_chg": 6757.0, "pe_chg": 20781.0, "ce_ltp": 61.25, "pe_ltp": 372.64, "ce_iv": 11.1, "pe_iv": 11.1}, {"k": 26550.0, "ce_oi": 167926.0, "pe_oi": 30308.0, "ce_chg": 6046.0, "pe_chg": 12717.0, "ce_ltp": 49.65, "pe_ltp": 410.97, "ce_iv": 11.04, "pe_iv": 11.04}, {"k": 26600.0, "ce_oi": 145332.0, "pe_oi": 9028.0, "ce_chg": 1723.0, "pe_chg": 10260.0, "ce_ltp": 39.79, "pe_ltp": 451.04, "ce_iv": 10.98, "pe_iv": 10.98}, {"k": 26650.0, "ce_oi": 118295.0, "pe_oi": 9007.0, "ce_chg": 4351.0, "pe_chg": 10500.0, "ce_ltp": 31.51, "pe_ltp": 492.68, "ce_iv": 10.92, "pe_iv": 10.92}, {"k": 26700.0, "ce_oi": 91329.0, "pe_oi": 9001.0, "ce_chg": 1917.0, "pe_chg": 4399.0, "ce_ltp": 24.65, "pe_ltp": 535.75, "ce_iv": 10.87, "pe_iv": 10.87}, {"k": 26750.0, "ce_oi": 68496.0, "pe_oi": 9000.0, "ce_chg": -58.0, "pe_chg": 1383.0, "ce_ltp": 19.03, "pe_ltp": 580.06, "ce_iv": 10.81, "pe_iv": 10.81}, {"k": 26800.0, "ce_oi": 51806.0, "pe_oi": 9000.0, "ce_chg": 539.0, "pe_chg": 5591.0, "ce_ltp": 14.5, "pe_ltp": 625.46, "ce_iv": 10.76, "pe_iv": 10.76}, {"k": 26850.0, "ce_oi": 41141.0, "pe_oi": 9000.0, "ce_chg": -250.0, "pe_chg": 4600.0, "ce_ltp": 10.9, "pe_ltp": 671.78, "ce_iv": 10.7, "pe_iv": 10.7}, {"k": 26900.0, "ce_oi": 35133.0, "pe_oi": 9000.0, "ce_chg": -1417.0, "pe_chg": -630.0, "ce_ltp": 8.08, "pe_ltp": 718.89, "ce_iv": 10.65, "pe_iv": 10.65}]}, {"symbol": "BANKNIFTY", "time": "2026-12-07T11:00", "market": "open", "spot": 59400.0, "forward": 59486.55, "expiry": "2026-12-15", "dte": 8.19, "lot_size": 30, "source": "DEMO synthetic data", "view": {"score": 0.011, "view": "NEUTRAL", "confidence": 87, "conflict": false, "trend_score": null, "oi_score": 0.013333333333333334, "evidence_weight": 0.55}, "components": [{"name": "pcr", "score": 0.0, "weight": 0.15, "note": "PCR (OI) 1.00"}, {"name": "fresh_oi", "score": 0.0, "weight": 0.15, "note": "both sides unwinding near ATM"}, {"name": "oi_flow", "score": 0.04, "weight": 0.15, "note": "OI build-up: 59900 CE: long unwinding, 59500 PE: short build-up (writing)"}, {"name": "range", "score": 0.0, "weight": 0.1, "note": "spot 59400 inside OI range 58800 (support) - 60000 (resistance)"}], "vol": {"label": "NORMAL", "method": "India VIX 11.6, 1-yr range 5.6-17.0", "iv_rank": 53, "vix": 11.6, "iv_percentile": 78, "extreme": false}, "analysis": {"spot": 59400.0, "forward": 59486.549999999996, "atm": 59500, "step": 100, "dte": 8.1875, "t_years": 0.02243150684931507, "atm_iv": 12.99, "straddle": 922.45, "one_sd_move": 1157.329857672156, "range_1sd": [58329.22014232784, 60643.87985767215], "pcr_oi": 1.0, "pcr_vol": 1.0139518977909039, "pcr_chg_oi_near": null, "ce_chg_near": -2619, "pe_chg_near": -6116, "max_pain": 59400, "resistance": [60000, 59900], "support": [58800, 58700], "fresh_resistance": 62100, "fresh_support": 57700, "oi_flow": 0.04022824536376605, "buildup_notes": ["59900 CE: long unwinding", "59500 PE: short build-up (writing)"], "iv_skew": 1.17, "net_gex": 17243412669.67547, "total_ce_oi": 1858072, "total_pe_oi": 1858072}, "decision": "WAIT", "plan": null, "size": null, "warnings": ["No price history: decision uses option-chain data only (weaker)."], "why_wait": ["View is NEUTRAL with NORMAL volatility - no edge for a defined-risk trade. Stay out."], "trend": {"available": false, "score": 0.0, "notes": ["not enough price history for trend (need 60+ days)"]}, "data_notes": ["price history skipped (offline)", "VIX from /home/runner/work/nse-options-agent/nse-options-agent/samples/INDIAVIX_daily_sample.csv"], "chain_rows": [{"k": 58100, "ce_oi": 20000, "pe_oi": 24209, "ce_chg": 474, "pe_chg": 56, "ce_ltp": 1460.67, "pe_ltp": 76.02, "ce_iv": 13.76, "pe_iv": 13.76}, {"k": 58200, "ce_oi": 20000, "pe_oi": 29485, "ce_chg": -2098, "pe_chg": 169, "ce_ltp": 1373.36, "pe_ltp": 88.56, "ce_iv": 13.7, "pe_iv": 13.7}, {"k": 58300, "ce_oi": 20000, "pe_oi": 38865, "ce_chg": -678, "pe_chg": 926, "ce_ltp": 1287.76, "pe_ltp": 102.82, "ce_iv": 13.65, "pe_iv": 13.65}, {"k": 58400, "ce_oi": 20000, "pe_oi": 53109, "ce_chg": 1018, "pe_chg": -1179, "ce_ltp": 1204.05, "pe_ltp": 118.97, "ce_iv": 13.59, "pe_iv": 13.59}, {"k": 58500, "ce_oi": 20000, "pe_oi": 71280, "ce_chg": -3822, "pe_chg": 3706, "ce_ltp": 1122.4, "pe_ltp": 137.17, "ce_iv": 13.53, "pe_iv": 13.53}, {"k": 58600, "ce_oi": 20000, "pe_oi": 90092, "ce_chg": 741, "pe_chg": -1498, "ce_ltp": 1042.98, "pe_ltp": 157.6, "ce_iv": 13.47, "pe_iv": 13.47}, {"k": 58700, "ce_oi": 20002, "pe_oi": 104547, "ce_chg": -1596, "pe_chg": -3784, "ce_ltp": 965.96, "pe_ltp": 180.44, "ce_iv": 13.42, "pe_iv": 13.42}, {"k": 58800, "ce_oi": 20011, "pe_oi": 110000, "ce_chg": -1519, "pe_chg": -2090, "ce_ltp": 891.52, "pe_ltp": 205.84, "ce_iv": 13.36, "pe_iv": 13.36}, {"k": 58900, "ce_oi": 20046, "pe_oi": 104547, "ce_chg": 1584, "pe_chg": -1329, "ce_ltp": 819.8, "pe_ltp": 233.99, "ce_iv": 13.31, "pe_iv": 13.31}, {"k": 59000, "ce_oi": 20173, "pe_oi": 90092, "ce_chg": 2844, "pe_chg": 1201, "ce_ltp": 750.98, "pe_ltp": 265.02, "ce_iv": 13.25, "pe_iv": 13.25}, {"k": 59100, "ce_oi": 20569, "pe_oi": 71280, "ce_chg": -2199, "pe_chg": -2473, "ce_ltp": 685.19, "pe_ltp": 299.08, "ce_iv": 13.2, "pe_iv": 13.2}, {"k": 59200, "ce_oi": 21648, "pe_oi": 53109, "ce_chg": -2531, "pe_chg": 1135, "ce_ltp": 622.55, "pe_ltp": 336.3, "ce_iv": 13.15, "pe_iv": 13.15}, {"k": 59300, "ce_oi": 24209, "pe_oi": 38865, "ce_chg": -2962, "pe_chg": -1830, "ce_ltp": 563.18, "pe_ltp": 376.78, "ce_iv": 13.1, "pe_iv": 13.1}, {"k": 59400, "ce_oi": 29485, "pe_oi": 29485, "ce_chg": -641, "pe_chg": -2752, "ce_ltp": 507.17, "pe_ltp": 420.62, "ce_iv": 13.04, "pe_iv": 13.04}, {"k": 59500, "ce_oi": 38865, "pe_oi": 24209, "ce_chg": 3039, "pe_chg": 3601, "ce_ltp": 454.57, "pe_ltp": 467.88, "ce_iv": 12.99, "pe_iv": 12.99}, {"k": 59600, "ce_oi": 53109, "pe_oi": 21648, "ce_chg": 1964, "pe_chg": 152, "ce_ltp": 405.44, "pe_ltp": 518.6, "ce_iv": 12.94, "pe_iv": 12.94}, {"k": 59700, "ce_oi": 71280, "pe_oi": 20569, "ce_chg": -2180, "pe_chg": -1703, "ce_ltp": 359.78, "pe_ltp": 572.8, "ce_iv": 12.89, "pe_iv": 12.89}, {"k": 59800, "ce_oi": 90092, "pe_oi": 20173, "ce_chg": 3228, "pe_chg": 3172, "ce_ltp": 317.59, "pe_ltp": 630.46, "ce_iv": 12.85, "pe_iv": 12.85}, {"k": 59900, "ce_oi": 104547, "pe_oi": 20046, "ce_chg": -3894, "pe_chg": -1600, "ce_ltp": 278.82, "pe_ltp": 691.54, "ce_iv": 12.8, "pe_iv": 12.8}, {"k": 60000, "ce_oi": 110000, "pe_oi": 20011, "ce_chg": -689, "pe_chg": -1269, "ce_ltp": 243.4, "pe_ltp": 755.98, "ce_iv": 12.75, "pe_iv": 12.75}, {"k": 60100, "ce_oi": 104547, "pe_oi": 20002, "ce_chg": -182, "pe_chg": -2421, "ce_ltp": 211.25, "pe_ltp": 823.69, "ce_iv": 12.7, "pe_iv": 12.7}, {"k": 60200, "ce_oi": 90092, "pe_oi": 20000, "ce_chg": -2629, "pe_chg": 2448, "ce_ltp": 182.25, "pe_ltp": 894.54, "ce_iv": 12.66, "pe_iv": 12.66}, {"k": 60300, "ce_oi": 71280, "pe_oi": 20000, "ce_chg": 1028, "pe_chg": -1828, "ce_ltp": 156.27, "pe_ltp": 968.41, "ce_iv": 12.61, "pe_iv": 12.61}, {"k": 60400, "ce_oi": 53109, "pe_oi": 20000, "ce_chg": -616, "pe_chg": -3985, "ce_ltp": 133.13, "pe_ltp": 1045.13, "ce_iv": 12.57, "pe_iv": 12.57}, {"k": 60500, "ce_oi": 38865, "pe_oi": 20000, "ce_chg": -3002, "pe_chg": 2835, "ce_ltp": 112.69, "pe_ltp": 1124.54, "ce_iv": 12.52, "pe_iv": 12.52}, {"k": 60600, "ce_oi": 29485, "pe_oi": 20000, "ce_chg": -1472, "pe_chg": 1175, "ce_ltp": 94.75, "pe_ltp": 1206.45, "ce_iv": 12.48, "pe_iv": 12.48}, {"k": 60700, "ce_oi": 24209, "pe_oi": 20000, "ce_chg": -2471, "pe_chg": 444, "ce_ltp": 79.11, "pe_ltp": 1290.67, "ce_iv": 12.44, "pe_iv": 12.44}, {"k": 60800, "ce_oi": 21648, "pe_oi": 20000, "ce_chg": -3360, "pe_chg": 835, "ce_ltp": 65.6, "pe_ltp": 1377.01, "ce_iv": 12.39, "pe_iv": 12.39}, {"k": 60900, "ce_oi": 20569, "pe_oi": 20000, "ce_chg": 2409, "pe_chg": -1020, "ce_ltp": 54.0, "pe_ltp": 1465.27, "ce_iv": 12.35, "pe_iv": 12.35}]}], "events": [{"t": "2026-12-07T11:00", "kind": "trade", "symbol": "NIFTY", "text": "NIFTY  spot 26,150.0  | expiry 2026-12-15 (8.2 days)\nMarket: open\n\nVIEW: BULLISH   confidence 95/100   (score +0.81)\nVOLATILITY: NORMAL  - India VIX 11.6, 1-yr range 5.6-17.0, IV rank 53\n\n>>> TRADE: Bull Call Spread (buy CE, sell higher CE)\n    BUY  1 lot NIFTY 26200 CE @ ~174.31\n    SELL 1 lot NIFTY 26500 CE @ ~61.01\n    Net debit (you pay): 113.30 per unit  = Rs 7,364 total\n    Max loss Rs 7,364 | Max profit Rs 12,136 | Breakeven 26,313\n    Charges (round trip, est.): Rs 130\n  WHEN TO EXIT:\n    - Exit if spread value falls to 56.65 (half the debit)\n    - Book profit when spread value reaches 225.32 (60% of max profit)\n    - Exit on expiry morning if not yet at target\n  Strike notes: short call at resistance wall 26500; lot size 65\n\nEducational tool, not investment advice. Options can lose 100% of premium quickly; most retail F&O traders lose money (SEBI study). Paper-trade first.\n(Paper trade P0001 opened automatically)"}], "paper": {"stats": {"open": 1, "closed": 0, "win_rate": null, "net_pnl": 0, "profit_factor": null, "by_strategy": {}, "note": "Fees not included in paper P&L; subtract ~Rs 100-200 per round trip per spread."}, "open": [{"id": "P0001", "symbol": "NIFTY", "expiry": "2026-12-15", "opened": "2026-12-07T11:00", "strategy": "BULL_CALL_SPREAD", "lot_size": 65, "lots": 1, "legs": [{"action": "BUY", "opt_type": "CE", "strike": 26200.0, "price": 174.31, "lots": 1}, {"action": "SELL", "opt_type": "CE", "strike": 26500.0, "price": 61.01, "lots": 1}], "entry_net": 113.3, "exit_rules": ["Exit if spread value falls to 56.65 (half the debit)", "Book profit when spread value reaches 225.32 (60% of max profit)", "Exit on expiry morning if not yet at target"], "status": "OPEN", "spot_at_entry": 26150.0, "view": "BULLISH", "confidence": 95, "last_mark": {"time": "2026-12-07T11:00", "pnl": -121.0, "action": "HOLD"}}], "closed": []}, "settings": {"capital": 300000.0, "risk_pct": 2.0, "style": "auto", "interval_min": 5, "auto_paper": true, "watchlist": ["NIFTY", "BANKNIFTY"], "data_sources": ["nse"], "groww": false, "groww_auto_login": false, "telegram": false, "demo": true}}, "review": {"action": "HOLD", "kind": "debit spread", "reasons": ["spread value 111.44 (entry 113.30, stop 56.65, target 225.32)"], "entry_net": 113.3, "current_net": 111.44, "pnl_per_unit": -1.86, "pnl_total": -121.0, "current_prices": {"26200CE": 172.93, "26500CE": 61.49}, "trail_stop": 56.65, "spot": 26150.0, "dte": 8.19, "legs": ["BUY 26200 CE @ 174.31 x1", "SELL 26500 CE @ 61.01 x1"]}, "position": "BUY 26200 CE @ 174.31 x 1; SELL 26500 CE @ 61.01 x 1"};
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = (x, d = 0) => x == null || isNaN(x) ? '-' : Number(x).toLocaleString('en-IN', {minimumFractionDigits: d, maximumFractionDigits: d});
+const rs = x => x == null ? '-' : 'Rs ' + num(x);
+const S = {mode: 'live', st: null, sel: localStorage.getItem('nseSel') || null, sig: null, shown: ''};
+const VIEWS = ['signal', 'activity', 'exit', 'paper', 'settings'];
+const hm = t => t ? t.slice(11, 16) : '-';
+
+function note(msg, err) { const n = $('note'); n.textContent = msg || ''; n.className = msg ? 'show' + (err ? ' err' : '') : ''; }
+/* Served by the local app: same origin. Hosted (GitHub Pages): talk to the app on this computer. */
+const LOCAL = ['127.0.0.1', 'localhost'].includes(location.hostname) && location.protocol === 'http:';
+const BASE = LOCAL ? '' : (new URLSearchParams(location.search).get('api') || 'http://127.0.0.1:8765').replace(/\/$/, '');
+async function api(path, data, ms) {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms || 60000);
+  let r;
+  try { r = await fetch(BASE + path, Object.assign({signal: ctl.signal}, data ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)} : {})); }
+  finally { clearTimeout(tm); }
+  const j = await r.json().catch(() => ({error: 'Bad response from the local server'}));
+  if (!r.ok || j.error) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+function busy(btn, on) { btn.disabled = on; if (on) { btn.dataset.t = btn.textContent; btn.textContent = 'Working...'; } else if (btn.dataset.t) btn.textContent = btn.dataset.t; }
+
+/* ---------- views ---------- */
+function show() {
+  const v = (location.hash || '#signal').slice(1);
+  const name = VIEWS.includes(v) ? v : 'signal';
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + name));
+  document.querySelectorAll('nav a').forEach(a => { if (a.dataset.v !== name) a.removeAttribute('aria-current'); else a.setAttribute('aria-current', 'page'); });
+}
+
+/* ---------- live state ---------- */
+function verdict(x) {
+  if (x.error) return {t: 'No data', c: 'er', sub: x.error.slice(0, 70)};
+  if (x.decision === 'TRADE') return {t: x.plan.name.split(' (')[0], c: 'tr2', sub: `${x.view.view.toLowerCase()} · ${x.view.confidence}/100 · ${x.size.lots} lot`};
+  return {t: 'Wait', c: '', sub: `${x.view.view.toLowerCase()} · ${x.view.confidence}/100 · IV ${x.vol.label.toLowerCase()}`};
+}
+function renderState(st) {
+  S.st = st;
+  const set = st.settings, sigs = st.signals || [];
+  $('dot').className = 'dot' + (st.running ? ' on' : '');
+  const src = sigs.find(x => !x.error);
+  $('status').textContent = (st.running ? 'Autopilot on' : 'Autopilot off') + (st.busy ? ' · scanning...' : '') +
+    ` · last scan ${hm(st.last_run)} · next ${st.in_session ? hm(st.next_run) : 'at market open ' + hm(st.next_run)}` +
+    (src ? ' · data: ' + src.source : '');
+  if (!S.sel || !st.watchlist.includes(S.sel)) S.sel = st.watchlist[0];
+  $('cards').innerHTML = st.watchlist.map(sym => {
+    const x = sigs.find(q => q.symbol === sym);
+    if (!x) return `<button class="card" type="button" data-s="${esc(sym)}" aria-pressed="${sym === S.sel}"><div class="row"><b>${esc(sym)}</b></div><span class="sub">waiting for first scan</span></button>`;
+    const v = verdict(x);
+    return `<button class="card" type="button" data-s="${esc(sym)}" aria-pressed="${sym === S.sel}"><div class="row"><b>${esc(sym)}</b><span class="px">${x.spot ? num(x.spot, 1) : ''}</span></div>` +
+      `<span class="vd ${v.c}">${esc(v.t)}</span><span class="sub">${esc(v.sub)}</span></button>`;
+  }).join('');
+  const xs = $('xsym'); if (xs.options.length !== st.watchlist.length) { const cur = xs.value; xs.innerHTML = st.watchlist.map(w => `<option>${esc(w)}</option>`).join(''); if (cur) xs.value = cur; }
+  const sel = sigs.find(q => q.symbol === S.sel);
+  const key = sel ? S.sel + (sel.time || '') + (sel.error || '') : '';
+  if (sel && key !== S.shown) { S.shown = key; sel.error ? renderError(sel) : renderSignal(sel); }
+  renderFeed(st.events || []);
+  renderPaper(st.paper);
+  renderSettings(set);
+}
+function renderError(x) {
+  S.sig = null; $('oi').innerHTML = ''; $('pay').innerHTML = ''; $('analysts').innerHTML = ''; $('chainFigs').innerHTML = ''; $('warnings').innerHTML = '';
+  $('ticket').innerHTML = `<div class="verdict wait"><h2>${esc(x.symbol)}: no data</h2></div><p>${esc(x.error)}</p><p class="fine">The autopilot keeps retrying. Connecting Groww in Settings gives the most reliable data.</p>`;
+}
+function renderFeed(E) {
+  $('feed').innerHTML = E.length ? E.map(e => `<div class="ev"><time>${esc(e.t.slice(5, 10))} ${esc(hm(e.t))}</time><div><span class="k ${esc(e.kind)}">${esc(e.kind)} · ${esc(e.symbol)}</span><pre>${esc(e.text)}</pre></div></div>`).join('')
+    : '<p class="empty">Nothing yet. Trade signals, paper exits and data problems show up here.</p>';
+}
+let setFilled = false;
+function renderSettings(set) {
+  $('growwSt').innerHTML = set.groww ? `<span class="ok">Connected</span>${set.groww_auto_login ? ' · logs in every morning by itself' : ' · access token only, it expires at 6 AM daily'}` : '<span class="no">Not connected</span> · using the NSE website';
+  $('tgSt').innerHTML = set.telegram ? '<span class="ok">Connected</span> · alerts go to your phone' : '<span class="no">Not connected</span> · alerts show only on this page';
+  if (setFilled) return; setFilled = true;
+  $('capital').value = set.capital; $('risk').value = set.risk_pct; $('style').value = set.style;
+  $('interval').value = set.interval_min; $('watch').value = set.watchlist.join(' '); $('autoPaper').checked = !!set.auto_paper;
+}
+async function poll() {
+  if (S.mode === 'preview') return;
+  try { renderState(await api('/api/state')); } catch (e) { $('dot').className = 'dot'; $('status').textContent = 'Local server stopped. Start it with: python -m nse_options_agent start'; }
+}
+
+/* ---------- signal ---------- */
+function viewChip(v) { const c = v.view === 'BULLISH' ? 'bull' : v.view === 'BEARISH' ? 'bear' : 'neu'; return `<span class="chip ${c}">${esc(v.view)} · ${esc(v.confidence)}/100</span>`; }
+function renderSignal(s) {
+  S.sig = s;
+  const a = s.analysis, v = s.view, vol = s.vol, p = s.plan, z = s.size;
+  let h = '';
+  const trade = s.decision === 'TRADE';
+  h += `<div class="verdict ${trade ? 'trade' : 'wait'}"><h2>${trade ? esc(p.name.split(' (')[0]) : 'Wait. No trade'}</h2>${viewChip(v)}<span class="chip neu">IV ${esc(vol.label)}${vol.iv_rank != null ? ' · rank ' + esc(vol.iv_rank) : ''}</span></div>`;
+  if (trade) {
+    h += `<div class="scroll"><table><thead><tr><th>Order</th><th>Strike</th><th class="n">Lots</th><th class="n">Price</th></tr></thead><tbody>` +
+      p.legs.map(l => `<tr><td><b style="color:${l.action === 'BUY' ? 'var(--put)' : 'var(--coralInk)'}">${esc(l.action)}</b></td><td>${esc(s.symbol)} ${num(l.strike)} ${esc(l.opt_type)}</td><td class="n">${esc(z.lots)}</td><td class="n">${num(l.price, 2)}</td></tr>`).join('') +
+      `</tbody></table></div>`;
+    h += `<div class="figs"><div class="fg"><b>${num(p.entry, 2)}</b><span>net ${p.kind === 'debit' ? 'debit (you pay)' : 'credit (you get)'}</span></div>` +
+      `<div class="fg loss"><b>${rs(z.max_loss_total)}</b><span>max loss</span></div>` +
+      `<div class="fg prof"><b>${z.max_profit_total ? rs(z.max_profit_total) : 'Open'}</b><span>max profit</span></div>` +
+      `<div class="fg"><b>${p.breakevens.map(b => num(b)).join(' / ')}</b><span>breakeven at expiry</span></div>` +
+      `<div class="fg"><b>${rs(p.fees_estimate)}</b><span>charges, round trip</span></div></div>`;
+    h += `<div><b>When to exit</b><ul class="rules">${p.exit.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>`;
+    h += `<div class="acts"><button class="btn ghost" type="button" id="cpy">Copy order</button><button class="btn ghost" type="button" id="useEx">Check exit for this trade</button></div>`;
+  } else {
+    h += `<ul class="rules">${s.why_wait.map(w => `<li>${esc(w)}</li>`).join('')}</ul>`;
+    if (p && p.ok) h += `<p class="fine">Setup seen but not taken: ${esc(p.name)}: ${p.legs.map(l => esc(`${l.action} ${l.strike} ${l.opt_type} @ ${l.price}`)).join(', ')}</p>`;
+  }
+  h += `<p class="fine" style="margin:0">${esc(s.symbol)} ${num(s.spot, 1)} · expiry ${esc(s.expiry)} (${num(s.dte, 1)} days) · lot ${esc(s.lot_size)} · risk budget ${z ? rs(z.risk_budget) : '-'} · as of ${esc(hm(s.time))} · ${esc(s.source)}</p>`;
+  const t = $('ticket'); t.innerHTML = h; t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 600);
+  if (trade) {
+    $('cpy').onclick = () => { const txt = p.legs.map(l => `${l.action} ${z.lots} lot ${s.symbol} ${s.expiry} ${l.strike} ${l.opt_type} @ ${l.price}`).join('\n');
+      navigator.clipboard.writeText(txt).then(() => note('Order copied. Place it yourself in your broker app.'), () => note(txt)); };
+    $('useEx').onclick = () => { $('xsym').value = s.symbol; $('pos').value = p.legs.map(l => `${l.action} ${l.strike} ${l.opt_type} @ ${l.price} x ${z.lots || 1}`).join('; '); location.hash = '#exit'; };
+  }
+  $('analysts').innerHTML = s.components.map(c => {
+    const w = Math.abs(c.score) * 50, left = c.score >= 0 ? 50 : 50 - w;
+    return `<div class="an"><b>${esc(c.name.replace('_', ' '))}</b><div class="tr"><div class="bx" style="left:${left}%;width:${w}%;background:${c.score >= 0 ? 'var(--put)' : 'var(--coral)'}"></div></div><span class="v">${c.score >= 0 ? '+' : ''}${num(c.score, 2)}</span><small>${esc(c.note)} · weight ${num(c.weight, 2)}</small></div>`;
+  }).join('') + `<p class="fine">Combined score ${num(v.score, 2)}: at least +0.20 is bullish, -0.20 or lower is bearish. Below 60 confidence the answer is wait.</p>`;
+  const r1 = a.range_1sd;
+  const F = [['PCR (OI)', num(a.pcr_oi, 2)], ['PCR (volume)', num(a.pcr_vol, 2)], ['Max pain', num(a.max_pain)],
+    ['Support', (a.support || []).map(x => num(x)).join(', ') || '-'], ['Resistance', (a.resistance || []).map(x => num(x)).join(', ') || '-'],
+    ['ATM IV', a.atm_iv ? num(a.atm_iv, 1) + '%' : '-'], ['ATM straddle', num(a.straddle, 1)],
+    ['1-SD range to expiry', r1 ? num(r1[0]) + '-' + num(r1[1]) : '-'], ['India VIX', vol.vix ? num(vol.vix, 1) : '-']];
+  $('chainFigs').innerHTML = F.map(([k, x]) => `<div class="fg"><b>${esc(x)}</b><span>${esc(k)}</span></div>`).join('');
+  const W = s.warnings || [], D = s.data_notes || [];
+  $('warnings').innerHTML = (W.length ? '<h3>Warnings</h3>' + W.map(w => `<div class="warn">${esc(w)}</div>`).join('') : '') +
+    (D.length ? `<p class="fine">Data: ${D.map(esc).join(' · ')}</p>` : '');
+  $('oiTitle').textContent = `${s.symbol} open interest, ${s.expiry} expiry`;
+  drawOI(); drawPay();
+}
+
+/* OI ladder: one row per strike */
+function drawOI() {
+  const svg = $('oi'), s = S.sig; if (!s) return;
+  const W = svg.clientWidth, H = svg.clientHeight, rows = s.chain_rows || [];
+  if (!rows.length || W < 50) { svg.innerHTML = ''; return; }
+  const mid = W / 2, lab = W < 520 ? 52 : 64, side = mid - lab / 2 - 4, top = 6, rh = (H - top - 6) / rows.length;
+  const max = Math.max(...rows.map(r => Math.max(r.ce_oi, r.pe_oi)), 1);
+  const legs = s.plan && s.plan.ok ? s.plan.legs : [];
+  const a = s.analysis, y = i => top + i * rh;
+  let g = '';
+  rows.forEach((r, i) => {
+    const pw = r.pe_oi / max * side, cw = r.ce_oi / max * side, bh = Math.max(rh - 3, 1);
+    const pc = Math.max(r.pe_chg, 0) / max * side, cc = Math.max(r.ce_chg, 0) / max * side;
+    g += `<rect x="${mid - lab / 2 - pw}" y="${y(i) + 1}" width="${pw}" height="${bh}" fill="var(--put)" opacity=".8"/>`;
+    g += `<rect x="${mid + lab / 2}" y="${y(i) + 1}" width="${cw}" height="${bh}" fill="var(--coral)" opacity=".85"/>`;
+    if (pc) g += `<rect x="${mid - lab / 2 - pc}" y="${y(i) + 1 + bh * .3}" width="${pc}" height="${bh * .4}" fill="var(--ink)" opacity=".55"/>`;
+    if (cc) g += `<rect x="${mid + lab / 2}" y="${y(i) + 1 + bh * .3}" width="${cc}" height="${bh * .4}" fill="var(--ink)" opacity=".55"/>`;
+    const isAtm = r.k === a.atm, every = rh < 13 ? 2 : 1;
+    const mine = legs.filter(l => l.strike === r.k), mp = r.k === a.max_pain;
+    if (mine.length) g += `<rect x="${mid - lab / 2 + 1}" y="${y(i) + .5}" width="${lab - 2}" height="${rh - 1}" rx="4" fill="var(--bg)" stroke="${mine[0].action === 'BUY' ? 'var(--put)' : 'var(--coralInk)'}" stroke-width="2"/>`;
+    if (i % every === 0 || isAtm || mine.length || mp) g += `<text x="${mid}" y="${y(i) + rh / 2 + 4}" text-anchor="middle" style="font-weight:${isAtm || mine.length ? 700 : 400}">${esc(num(r.k))}${mp ? ' •' : ''}</text>`;
+  });
+  const ks = rows.map(r => r.k), yOf = k => { let j = ks.findIndex(x => x >= k); if (j <= 0) return top + rh / 2; const f = (k - ks[j - 1]) / (ks[j] - ks[j - 1]); return y(j - 1) + rh / 2 + f * rh; };
+  const ys = yOf(s.spot);
+  g += `<line x1="0" x2="${W}" y1="${ys}" y2="${ys}" stroke="var(--ink)" stroke-dasharray="5 4"/><text x="${W - 2}" y="${ys - 5}" text-anchor="end" style="font-weight:600">spot ${esc(num(s.spot))}</text>`;
+  svg.innerHTML = g;
+  $('oiKey').textContent = 'Dark inner bars: today\'s change in OI. Dashed line: spot. • marks max pain ' + num(a.max_pain) + '.' +
+    (legs.length ? ' Boxed strikes are your trade: ' + legs.map(l => `${l.action} ${num(l.strike)} ${l.opt_type}`).join(', ') + '.' : '');
+}
+
+/* payoff at expiry for the planned trade */
+function drawPay() {
+  const svg = $('pay'), s = S.sig; if (!s) return;
+  const W = svg.clientWidth, H = svg.clientHeight, p = s.plan;
+  if (!p || !p.ok) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" style="fill:var(--mute)">No trade, so nothing to plot</text>`; $('payTitle').textContent = 'Profit or loss at expiry'; return; }
+  const q = s.lot_size * Math.max(s.size.lots, 1), sd = s.analysis.one_sd_move || s.spot * .03;
+  const lo = s.spot - 2.2 * sd, hi = s.spot + 2.2 * sd, N = 160;
+  const pnl = x => p.legs.reduce((t, l) => { const iv = l.opt_type === 'CE' ? Math.max(x - l.strike, 0) : Math.max(l.strike - x, 0); return t + (l.action === 'BUY' ? iv - l.price : l.price - iv) * q; }, 0);
+  const pts = Array.from({length: N + 1}, (_, i) => { const x = lo + (hi - lo) * i / N; return [x, pnl(x)]; });
+  const ymax = Math.max(...pts.map(t => t[1]), 1), ymin = Math.min(...pts.map(t => t[1]), -1);
+  const L = 8, R = 8, T = 22, B = 30, X = x => L + (x - lo) / (hi - lo) * (W - L - R), Y = v => T + (ymax - v) / (ymax - ymin) * (H - T - B);
+  const area = f => `M${X(lo)},${Y(0)} ` + pts.map(([x, v]) => `L${X(x)},${Y(f(v))}`).join(' ') + ` L${X(hi)},${Y(0)}Z`;
+  let g = `<path d="${area(v => Math.max(v, 0))}" fill="var(--putTint)"/><path d="${area(v => Math.min(v, 0))}" fill="var(--coralTint)"/>`;
+  g += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)"/>`;
+  g += `<path d="M${pts.map(([x, v]) => `${X(x)},${Y(v)}`).join(' L')}" fill="none" stroke="var(--ink)" stroke-width="2.2"/>`;
+  g += `<line x1="${X(s.spot)}" x2="${X(s.spot)}" y1="${T - 8}" y2="${H - B}" stroke="var(--ink)" stroke-dasharray="5 4"/><text x="${X(s.spot)}" y="${T - 10}" text-anchor="middle">spot</text>`;
+  p.breakevens.forEach(b => { if (b > lo && b < hi) g += `<circle cx="${X(b)}" cy="${Y(0)}" r="4" fill="var(--ink)"/><text x="${X(b)}" y="${Y(0) + 18}" text-anchor="middle">BE ${esc(num(b))}</text>`; });
+  const ticks = W < 520 ? 3 : 5;
+  for (let i = 0; i <= ticks; i++) { const x = lo + (hi - lo) * i / ticks; g += `<text x="${X(x)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === ticks ? 'end' : 'middle'}" style="fill:var(--mute)">${esc(num(Math.round(x / 50) * 50))}</text>`; }
+  g += `<text x="${L}" y="${Y(ymax) - 6 < 12 ? 12 : Y(ymax) - 6}" style="fill:var(--put);font-weight:600">${esc(rs(ymax))}</text><text x="${L}" y="${Math.min(Y(ymin) + 16, H - B - 4)}" style="fill:var(--coralInk);font-weight:600">${esc(rs(ymin))}</text>`;
+  svg.innerHTML = g;
+  $('payTitle').textContent = `Profit or loss at expiry, ${s.size.lots || 1} lot`;
+}
+const roOI = new ResizeObserver(drawOI); roOI.observe($('oiFig'));
+const roPay = new ResizeObserver(drawPay); roPay.observe($('pay').parentNode);
+
+/* ---------- exit check ---------- */
+function renderReview(r) {
+  const col = r.action === 'EXIT' ? 'var(--coralInk)' : r.action === 'HOLD' ? 'var(--put)' : 'var(--ink)';
+  if (!r.kind) { $('revOut').innerHTML = `<div class="big" style="color:${col}">${esc(r.action)}</div><ul class="rules">${r.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`; return; }
+  $('revOut').innerHTML = `<div class="big" style="color:${col}">${esc(r.action)}</div>
+   <ul class="rules" style="margin:14px 0">${r.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+   <div class="figs"><div class="fg ${r.pnl_total >= 0 ? 'prof' : 'loss'}"><b>${r.pnl_total >= 0 ? '+' : ''}${rs(r.pnl_total)}</b><span>P&amp;L now</span></div>
+   <div class="fg"><b>${num(r.entry_net, 2)} → ${num(r.current_net, 2)}</b><span>${esc(r.kind)} value, entry to now</span></div>
+   <div class="fg"><b>${r.trail_stop ? num(r.trail_stop, 2) : '-'}</b><span>trailing stop</span></div>
+   <div class="fg"><b>${num(r.dte, 1)}</b><span>days to expiry</span></div></div>
+   <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Leg</th><th class="n">Exit price now</th></tr></thead><tbody>${Object.entries(r.current_prices).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${num(v, 2)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+async function checkExit() {
+  if (S.mode === 'preview') {
+    if ($('pos').value.trim() !== window.DEMO.position) { $('pos').value = window.DEMO.position; note('Preview can only check its sample trade. On your computer run: python -m nse_options_agent start'); }
+    renderReview(window.DEMO.review); return;
+  }
+  const btn = $('chk'); busy(btn, true); note('');
+  try { const j = await api('/api/review', {symbol: $('xsym').value, position: $('pos').value}); renderReview(j.review); }
+  catch (e) { note(e.message, true); } finally { busy(btn, false); }
+}
+
+/* ---------- paper ---------- */
+function legsTxt(t) { return t.legs.map(l => `${l.action} ${num(l.strike)}${l.opt_type} @ ${num(l.price, 2)}`).join(' | '); }
+function renderPaper(P) {
+  if (!P) return; const st = P.stats;
+  $('pFigs').innerHTML = [['Open', st.open], ['Closed', st.closed], ['Win rate', st.win_rate == null ? '-' : st.win_rate + '%'],
+    ['Net P&L', rs(st.net_pnl)], ['Profit factor', st.profit_factor ?? '-']].map(([k, v]) => `<div class="fg"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
+  const tbl = (rows, closed) => rows.length ? `<table class="stack"><thead><tr><th>Id</th><th>Trade</th><th>Legs</th><th>Expiry</th><th class="n">${closed ? 'P&L' : 'Last P&L'}</th></tr></thead><tbody>` +
+    rows.map(t => `<tr><td>${esc(t.id)}</td><td>${esc(t.symbol)} ${esc(t.strategy.replace(/_/g, ' ').toLowerCase())} x${esc(t.lots)}</td><td>${esc(legsTxt(t))}</td><td>${esc(t.expiry)}</td><td class="n">${esc(closed ? rs(t.pnl) : rs((t.last_mark || {}).pnl))}</td></tr>`).join('') + '</tbody></table>'
+    : `<p class="empty">${closed ? 'No closed trades yet.' : 'No open paper trades. The next TRADE signal is logged here by itself.'}</p>`;
+  $('pOpenT').innerHTML = tbl(P.open, false); $('pClosedT').innerHTML = tbl(P.closed, true);
+}
+async function saveSettings(ev, path, data, msg) {
+  ev.preventDefault();
+  if (S.mode === 'preview') return note('Preview only: settings are saved in the app on your computer.');
+  try { renderState(await api(path, data)); note(msg); } catch (e) { note(e.message, true); }
+}
+async function scanNow() {
+  if (S.mode === 'preview') return note('Preview with built-in sample data. On your computer run: python -m nse_options_agent start');
+  const b = $('refresh'); busy(b, true);
+  try { await api('/api/refresh', {}); note('Scanning the watchlist...'); setTimeout(() => { poll(); busy(b, false); note(''); }, 2500); } catch (e) { busy(b, false); note(e.message, true); }
+}
+
+/* ---------- wiring ---------- */
+$('cards').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return; S.sel = c.dataset.s; try { localStorage.setItem('nseSel', S.sel); } catch (x) {} S.shown = ''; renderState(S.st); if (location.hash !== '#signal') location.hash = '#signal'; });
+$('refresh').addEventListener('click', scanNow);
+$('chk').addEventListener('click', checkExit);
+$('posEx').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') $('pos').value = e.target.textContent; });
+$('setF').addEventListener('submit', e => saveSettings(e, '/api/settings', {capital: $('capital').value, risk_pct: $('risk').value, style: $('style').value,
+  interval_min: $('interval').value, watchlist: $('watch').value, auto_paper: $('autoPaper').checked}, 'Saved. Re-scanning with the new settings.'));
+$('growwF').addEventListener('submit', e => saveSettings(e, '/api/setup', {GROWW_TOTP_KEY: $('gKey').value, GROWW_TOTP_SECRET: $('gSec').value}, 'Groww keys saved. Re-scanning.'));
+$('tgF').addEventListener('submit', e => saveSettings(e, '/api/setup', {TELEGRAM_BOT_TOKEN: $('tTok').value, TELEGRAM_CHAT_ID: $('tChat').value}, 'Telegram saved.'));
+addEventListener('hashchange', show);
+
+async function start() {
+  try { await api('/api/ping', null, 3000); }
+  catch (e) {
+    if (!window.DEMO) { note('Local server not reachable. Start it with: python -m nse_options_agent start', true); show(); return; }
+    S.mode = 'preview';
+    renderState(window.DEMO.state);
+    $('xsym').value = 'NIFTY'; $('pos').value = window.DEMO.position; renderReview(window.DEMO.review);
+    note(LOCAL ? 'Preview: one autopilot scan on built-in sample data (not market prices).'
+      : 'Showing sample data (not market prices). To see your own live desk here, run on this computer: python -m nse_options_agent start. This page connects by itself once it is running (allow "local network access" if the browser asks).');
+    if (!LOCAL) { $('dot').className = 'dot'; $('status').textContent = 'Sample data · your desk is not running on this computer'; }
+    show();
+    if (!LOCAL) setInterval(async () => { try { await api('/api/ping', null, 2000); location.reload(); } catch (x) {} }, 8000);
+    return;
+  }
+  S.remote = !LOCAL;
+  if (S.remote) {
+    note('Connected to the desk running on this computer.');
+    ['growwF', 'tgF'].forEach(f => $(f).querySelectorAll('input,button').forEach(x => x.disabled = true));
+    $('keysNote').innerHTML = 'For safety, keys can be entered only on the local page: <a href="http://127.0.0.1:8765/#settings">127.0.0.1:8765</a>. They are saved only on this computer.';
+  }
+  show(); await poll(); setInterval(poll, 10000);
+}
+start();
+}
+</script>
+</body>
+</html>
