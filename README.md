@@ -11,6 +11,11 @@ An agent for **NSE index and stock options** (NIFTY, BANKNIFTY, FINNIFTY, MIDCPN
 - It logs every new trade signal as a paper trade and closes it when an exit rule hits.
 - It alerts you on Telegram.
 
+**Live dashboard:** https://03divyasharma.github.io/nse-options-agent/
+- Without the desk running on your PC, the page shows sample data.
+- Once `python -m nse_options_agent start` is running on the same PC, the page connects to it by itself and shows your live desk. Allow "local network access" if Chrome asks. Safari blocks this; use the local page `http://127.0.0.1:8765` there.
+- Keys can be entered only on the local page.
+
 It **never places real orders**. You read the signal and place the order yourself in your broker app.
 
 ```bash
