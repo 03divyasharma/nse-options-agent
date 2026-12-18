@@ -132,7 +132,18 @@ def make_handler(desk: Desk):
         def _json(self, code: int, obj):
             self._send(code, json.dumps(obj, default=str).encode(), "application/json")
 
+        def _host_ok(self) -> bool:
+            # DNS-rebinding guard: a malicious site can point its own domain at 127.0.0.1,
+            # so only requests addressed to this computer by name are answered.
+            host = (self.headers.get("Host") or "").lower()
+            bound, port = self.server.server_address[:2]
+            if bound not in ("127.0.0.1", "localhost", "::1"):
+                return True                  # user chose to serve the network (warned at start)
+            return host in (f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}")
+
         def do_GET(self):
+            if not self._host_ok():
+                return self._send(403, b"forbidden", "text/plain")
             if self.path in ("/", "/index.html"):
                 with open(UI_FILE, "rb") as f:
                     return self._send(200, f.read(), "text/html; charset=utf-8")
@@ -154,7 +165,7 @@ def make_handler(desk: Desk):
 
         def do_OPTIONS(self):   # CORS preflight from the hosted page
             o = self.headers.get("Origin")
-            if o not in _origins(desk.cfg):
+            if not self._host_ok() or o not in _origins(desk.cfg):
                 return self._send(403, b"", "text/plain")
             self.send_response(204)
             self.send_header("Access-Control-Allow-Origin", o)
@@ -167,7 +178,7 @@ def make_handler(desk: Desk):
             self.end_headers()
 
         def do_POST(self):
-            if not self._same_origin():
+            if not self._host_ok() or not self._same_origin():
                 return self._json(403, {"error": "forbidden"})
             try:
                 n = int(self.headers.get("Content-Length") or 0)
@@ -177,6 +188,8 @@ def make_handler(desk: Desk):
                 if self.path == "/api/refresh":
                     desk.pilot.refresh_now()
                     return self._json(200, {"ok": True})
+                if self.path in ("/api/settings", "/api/setup") and not self._local_page():
+                    raise ValueError("For safety, settings and keys can be changed only on the local page: http://127.0.0.1:8765")
                 if self.path == "/api/settings":
                     with desk.lock:
                         apply_settings(desk.cfg, req, persist=not desk.demo)

@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NSE Options Desk</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a trading desk tool, dense and exact. Runs itself: the page watches, it does not ask for files
    IDEA a broker's dealing ticket clipped beside the option-chain ladder
@@ -18,7 +16,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:19px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
 .wrap{max-width:1240px;margin:0 auto}
 .band{padding:clamp(20px,3vw,36px) max(4vw,16px)}
@@ -48,7 +46,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 .dot.on{background:#7dff9a;box-shadow:0 0 0 4px rgba(125,255,154,.18)}
 .small{height:36px;padding:0 14px;font-size:14px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));gap:10px}
-.card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:10px;background:#063a32;border:1px solid #2e6a5e;color:#fff;min-height:96px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:10px;background:var(--desk);border:1px solid #2e6a5e;color:#fff;min-height:96px}
 .card:hover{border-color:var(--lime)}
 .card[aria-pressed=true]{background:var(--lime);color:#00332b;border-color:var(--lime)}
 .card .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px}
@@ -58,6 +56,28 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 .card .sub{font-size:13px;opacity:.85}
 .card .tr2{color:#7dff9a}.card[aria-pressed=true] .tr2{color:#0b6b48}
 .card .er{color:#ffb3a6}.card[aria-pressed=true] .er{color:#a3271a}
+.banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:16px 20px;border-radius:14px;font-size:22px;font-weight:700;line-height:1.3}
+.banner small{display:block;font-size:17px;font-weight:500}
+.banner.ok{background:#d9f7e4;color:#04532f}.banner.closed{background:#fff1c7;color:#5c4100}.banner.bad{background:#ffd9d2;color:#7a1204}.banner.demo{background:#ffe9a8;color:#4a3400}
+.lang{margin-left:auto;height:48px;padding:0 18px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;font-weight:700;font-size:18px;cursor:pointer}
+.today{display:grid;gap:22px}
+.box{border:3px solid var(--line);border-radius:16px;padding:22px 24px;display:grid;gap:12px}
+.box.go{border-color:var(--put)}
+.box .hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px}
+.box .nm{font:700 30px/1.1 system-ui,sans-serif}
+.box .px{font-size:24px;font-variant-numeric:tabular-nums}
+.say{font:800 clamp(30px,5vw,42px)/1.15 system-ui,sans-serif}
+.say.wait{color:var(--mute)}.say.buy{color:var(--put)}.say.err{color:var(--coralInk)}
+.why{font-size:20px;margin:0}
+.steps{margin:0;padding-left:28px;font-size:22px;display:grid;gap:8px}
+.steps b.b{color:var(--put)}.steps b.s{color:var(--coralInk)}
+.money{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px}
+.money div{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:17px}
+.money b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.big-btn{min-height:56px;padding:0 24px;border-radius:12px;border:0;font-size:20px;font-weight:700;cursor:pointer;background:var(--desk);color:#fff}
+.help{font-size:20px;display:grid;gap:10px}
+.help code{font-size:19px;background:var(--panel);padding:6px 10px;border-radius:8px;display:inline-block}
+.sub{font-size:16px}.sub a{color:var(--lime);margin-right:14px}
 .feed{display:grid;gap:10px}
 .ev{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
 .ev time{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -123,17 +143,20 @@ textarea{width:100%;min-height:76px;border-radius:8px;border:1px solid var(--lin
 <body>
 <header class="desk band">
  <div class="wrap top">
-  <div class="title"><h1>NSE options desk</h1>
-   <div class="live"><span><span class="dot" id="dot"></span> <span id="status">Connecting...</span></span><button class="btn go small" id="refresh" type="button">Scan now</button></div>
-  </div>
-  <div class="cards" id="cards" aria-label="Watchlist"></div>
+  <div class="title"><h1 data-t="title">Options helper</h1><button class="lang" id="lang" type="button">हिंदी</button></div>
+  <div id="banner" class="banner bad" role="status" aria-live="polite">...</div>
   <div id="note" role="status"></div>
-  <nav class="bar"><a href="#signal" data-v="signal">Signal</a><a href="#activity" data-v="activity">Activity</a><a href="#exit" data-v="exit">Exit check</a><a href="#paper" data-v="paper">Paper trades</a><a href="#settings" data-v="settings">Settings</a></nav>
+  <nav class="bar"><a href="#today" data-v="today" data-t="navToday">Today</a><a href="#paper" data-v="paper" data-t="navPractice">Practice trades</a><a href="#settings" data-v="settings" data-t="navSettings">Settings</a></nav>
+  <div class="sub"><span data-t="expert">Expert:</span> <a href="#signal" data-t="navCharts">Charts</a><a href="#activity" data-t="navHistory">History</a><a href="#exit" data-t="navCheck">Check a trade</a></div>
  </div>
 </header>
 
 <main class="band"><div class="wrap">
+ <section id="v-today" class="view"><div class="today" id="todayList"></div></section>
+
  <section id="v-signal" class="view">
+  <div class="live" style="color:var(--mute);margin-bottom:12px"><span><span class="dot" id="dot"></span> <span id="status"></span></span><button class="btn ghost small" id="refresh" type="button">Scan now</button></div>
+  <div class="cards" id="cards" aria-label="Watchlist" style="margin-bottom:22px"></div>
   <div class="grid">
    <div class="ticket" id="ticket"><p class="empty">Waiting for the first scan.</p></div>
    <div class="pic">
@@ -215,7 +238,7 @@ textarea{width:100%;min-height:76px;border-radius:8px;border:1px solid var(--lin
   </div>
   <p class="fine" style="margin-top:20px" id="keysNote">Keys are saved only on this computer, in ~/.nse-options-agent/secrets.json (readable by you only).</p>
  </section>
- <p class="fine" style="margin-top:32px">Educational tool, not SEBI-registered advice. It never places real orders: you place them in your broker app. Options can lose the whole premium quickly.</p>
+ <p class="fine" style="margin-top:32px" data-t="disclaimer">Educational tool, not SEBI-registered advice. It never places real orders: you place them in your broker app. Options can lose the whole premium quickly.</p>
 </div></main>
 
 <script>
@@ -228,7 +251,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const num = (x, d = 0) => x == null || isNaN(x) ? '-' : Number(x).toLocaleString('en-IN', {minimumFractionDigits: d, maximumFractionDigits: d});
 const rs = x => x == null ? '-' : 'Rs ' + num(x);
 const S = {mode: 'live', st: null, sel: localStorage.getItem('nseSel') || null, sig: null, shown: ''};
-const VIEWS = ['signal', 'activity', 'exit', 'paper', 'settings'];
+const VIEWS = ['today', 'signal', 'activity', 'exit', 'paper', 'settings'];
 const hm = t => t ? t.slice(11, 16) : '-';
 
 function note(msg, err) { const n = $('note'); n.textContent = msg || ''; n.className = msg ? 'show' + (err ? ' err' : '') : ''; }
@@ -248,11 +271,135 @@ function busy(btn, on) { btn.disabled = on; if (on) { btn.dataset.t = btn.textCo
 
 /* ---------- views ---------- */
 function show() {
-  const v = (location.hash || '#signal').slice(1);
-  const name = VIEWS.includes(v) ? v : 'signal';
+  const v = (location.hash || '#today').slice(1);
+  const name = VIEWS.includes(v) ? v : 'today';
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + name));
   document.querySelectorAll('nav a').forEach(a => { if (a.dataset.v !== name) a.removeAttribute('aria-current'); else a.setAttribute('aria-current', 'page'); });
 }
+
+/* ---------- plain words, English / Hindi ---------- */
+const T = {
+ en: {title: 'Options helper', navToday: 'Today', navPractice: 'Practice trades', navSettings: 'Settings', expert: 'Expert:', navCharts: 'Charts', navHistory: 'History', navCheck: 'Check a trade', langBtn: 'हिंदी',
+  live: 'LIVE', updated: 'updated at', nextCheck: 'Checks again by itself at', nothingPress: 'Nothing to press.',
+  closed: 'Market closed', opens: 'Next check at', lastCheck: 'Last prices from',
+  notConn: 'NOT CONNECTED: these are not live prices', notConnSub: 'The helper is not running on this computer.',
+  demo: 'DEMO: sample prices, not the real market', noData: 'No market data right now', noDataSub: 'It keeps trying by itself.',
+  stale: 'OLD PRICES: do not trade on these', late: 'Updates are late', lateSub: 'Last check at',
+  doNothing: 'Do nothing now', idea: 'Trade idea', up: 'Market may go UP', down: 'Market may go DOWN', range: 'Market may stay in a range',
+  why_neutral: 'No clear direction in the market.', why_weak: 'The signals are mixed. Waiting is safer.', why_cap: 'A good setup exists, but it needs more money than your safety limit.',
+  why_other: 'Conditions are not right for a new trade.', noDataBox: 'No data right now', retrying: 'Trying again by itself.',
+  buy: 'BUY', sell: 'SELL', lot: 'lot', lots: 'lots', call: 'CALL (CE)', put: 'PUT (PE)', about: 'at about', expiry: 'Expiry',
+  pay: 'You pay', receive: 'You receive', maxLoss: 'Most you can lose', maxProfit: 'Most you can make', unlimited: 'No fixed limit',
+  exitLoss: 'Exit with a small loss if the trade value falls to', exitProfit: 'Take your profit when the trade value reaches',
+  exitLossCr: 'Exit if the cost to close rises to', exitProfitCr: 'Take your profit when the cost to close falls to',
+  marginNote: 'Place the BUY order first, then the SELL. Your broker may block some margin money for the SELL part.',
+  disclaimer: 'For learning only, not SEBI-registered advice. It never places real orders: you place them in your broker app. Options can lose all their value quickly.',
+  copy: 'Copy order', copied: 'Order copied. Place it yourself in the Groww app.', practiceSaved: 'Also saved as a practice trade.',
+  practiceNow: 'Practice trade', hold: 'HOLD: keep it', exitNow: 'EXIT NOW', book: 'BOOK HALF PROFIT', checkMan: 'CHECK YOURSELF', pnl: 'Profit/loss now',
+  howTitle: 'How to start (one time)', how1: 'On this computer, open the helper:', how2: 'Keep it running during market hours. This page will show live prices by itself.',
+  how3: 'Using a phone? Live prices need the helper running somewhere. Ask your helper person to set it up.',
+  setLocal: 'Settings can be changed only on the computer that runs the helper.', waiting: 'Waiting for the first check...'},
+ hi: {title: 'ऑप्शन सहायक', navToday: 'आज', navPractice: 'अभ्यास ट्रेड', navSettings: 'सेटिंग', expert: 'विशेषज्ञ:', navCharts: 'चार्ट', navHistory: 'इतिहास', navCheck: 'ट्रेड जाँचें', langBtn: 'English',
+  live: 'लाइव', updated: 'अपडेट', nextCheck: 'अगली जाँच अपने-आप', nothingPress: 'कुछ दबाने की ज़रूरत नहीं।',
+  closed: 'मार्केट बंद है', opens: 'अगली जाँच', lastCheck: 'आख़िरी भाव',
+  notConn: 'कनेक्ट नहीं है: ये असली (लाइव) भाव नहीं हैं', notConnSub: 'इस कंप्यूटर पर सहायक चालू नहीं है।',
+  demo: 'डेमो: नमूना भाव, असली मार्केट नहीं', noData: 'अभी मार्केट डेटा नहीं मिल रहा', noDataSub: 'यह अपने-आप फिर कोशिश कर रहा है।',
+  stale: 'पुराने भाव: इन पर ट्रेड न करें', late: 'अपडेट देर से आ रहे हैं', lateSub: 'आख़िरी जाँच',
+  doNothing: 'अभी कुछ न करें', idea: 'ट्रेड का सुझाव', up: 'मार्केट ऊपर जा सकता है', down: 'मार्केट नीचे जा सकता है', range: 'मार्केट एक दायरे में रह सकता है',
+  why_neutral: 'मार्केट की कोई साफ़ दिशा नहीं है।', why_weak: 'संकेत मिले-जुले हैं। रुकना सुरक्षित है।', why_cap: 'अच्छा मौका है, पर इसमें आपकी सुरक्षा सीमा से ज़्यादा पैसा लगेगा।',
+  why_other: 'अभी नया ट्रेड लेने का सही समय नहीं है।', noDataBox: 'अभी डेटा नहीं', retrying: 'अपने-आप फिर कोशिश हो रही है।',
+  buy: 'खरीदें', sell: 'बेचें', lot: 'लॉट', lots: 'लॉट', call: 'CALL (CE)', put: 'PUT (PE)', about: 'लगभग', expiry: 'एक्सपायरी',
+  pay: 'आप देंगे', receive: 'आपको मिलेगा', maxLoss: 'ज़्यादा से ज़्यादा नुकसान', maxProfit: 'ज़्यादा से ज़्यादा मुनाफ़ा', unlimited: 'कोई तय सीमा नहीं',
+  exitLoss: 'थोड़े नुकसान पर निकल जाएँ अगर ट्रेड की कीमत गिरकर हो जाए', exitProfit: 'मुनाफ़ा लेकर निकलें जब ट्रेड की कीमत हो जाए',
+  exitLossCr: 'निकल जाएँ अगर बंद करने की कीमत बढ़कर हो जाए', exitProfitCr: 'मुनाफ़ा लेकर निकलें जब बंद करने की कीमत घटकर हो जाए',
+  marginNote: 'पहले खरीदने वाला ऑर्डर लगाएँ, फिर बेचने वाला। बेचने वाले हिस्से के लिए ब्रोकर कुछ मार्जिन रोक सकता है।',
+  disclaimer: 'सिर्फ़ सीखने के लिए, SEBI-पंजीकृत सलाह नहीं। यह कभी असली ऑर्डर नहीं लगाता: ऑर्डर आप ख़ुद ब्रोकर ऐप में लगाते हैं। ऑप्शन की पूरी कीमत जल्दी डूब सकती है।',
+  copy: 'ऑर्डर कॉपी करें', copied: 'ऑर्डर कॉपी हो गया। इसे ख़ुद Groww ऐप में लगाएँ।', practiceSaved: 'यह अभ्यास ट्रेड में भी सेव हो गया है।',
+  practiceNow: 'अभ्यास ट्रेड', hold: 'रखे रहें', exitNow: 'अभी निकलें', book: 'आधा मुनाफ़ा लें', checkMan: 'ख़ुद जाँचें', pnl: 'अभी मुनाफ़ा/नुकसान',
+  howTitle: 'शुरू कैसे करें (एक बार)', how1: 'इस कंप्यूटर पर सहायक चालू करें:', how2: 'मार्केट के समय इसे चालू रखें। यह पेज अपने-आप लाइव भाव दिखाएगा।',
+  how3: 'फ़ोन पर हैं? लाइव भाव के लिए सहायक कहीं चालू होना चाहिए। जिसने सेट किया है उनसे कहें।',
+  setLocal: 'सेटिंग सिर्फ़ उसी कंप्यूटर पर बदली जा सकती है जिस पर सहायक चल रहा है।', waiting: 'पहली जाँच का इंतज़ार...'}
+};
+let LANG = localStorage.getItem('nseLang') || 'en';
+const t = k => (T[LANG] && T[LANG][k]) || T.en[k] || k;
+function applyLang() {
+  document.documentElement.lang = LANG === 'hi' ? 'hi' : 'en';
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+  $('lang').textContent = t('langBtn');
+  if (S.st) renderState(S.st); else renderBanner(null);
+}
+
+/* ---------- the simple "Today" screen ---------- */
+const PLAIN_DIR = {LONG_CE: 'up', BULL_CALL_SPREAD: 'up', BULL_PUT_SPREAD: 'up', LONG_PE: 'down', BEAR_PUT_SPREAD: 'down', BEAR_CALL_SPREAD: 'down', IRON_CONDOR: 'range'};
+function renderBanner(st) {
+  const b = $('banner'); let cls = 'bad', main = t('notConn'), sub = t('notConnSub');
+  if (S.mode === 'demo') { cls = 'demo'; main = t('demo'); sub = ''; }
+  else if (st) {
+    const sigs = st.signals || [], good = sigs.filter(x => !x.error);
+    const late = st.in_session && st.last_run && (new Date(st.now) - new Date(st.last_run)) / 60000 > 3 * st.interval_min;
+    if (!sigs.length) { cls = 'closed'; main = t('waiting'); sub = ''; }
+    else if (!good.length) { cls = 'bad'; main = t('noData'); sub = t('noDataSub'); }
+    else if (good.some(x => String(x.source).startsWith('STALE'))) { cls = 'bad'; main = t('stale'); sub = t('noDataSub'); }
+    else if (late) { cls = 'bad'; main = t('late'); sub = `${t('lateSub')} ${hm(st.last_run)}`; }
+    else if (st.in_session) { cls = 'ok'; main = `${t('live')} · ${t('updated')} ${hm(st.last_run)}`; sub = `${t('nextCheck')} ${hm(st.next_run)}. ${t('nothingPress')}`; }
+    else { cls = 'closed'; main = t('closed'); sub = `${t('lastCheck')} ${hm(st.last_run)} · ${t('opens')} ${esc((st.next_run || '').slice(5, 10))} ${hm(st.next_run)}`; }
+  }
+  b.className = 'banner ' + cls;
+  b.innerHTML = `<div>${esc(main)}${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+}
+function plainWhy(x) {
+  if (x.view.view === 'NEUTRAL') return t('why_neutral');
+  if (x.plan && x.plan.ok && x.size && !x.size.lots) return t('why_cap');
+  if (x.view.confidence < 60) return t('why_weak');
+  return t('why_other');
+}
+function legLine(x, l) {
+  const n = x.size.lots;
+  return `<li><b class="${l.action === 'BUY' ? 'b' : 's'}">${esc(t(l.action === 'BUY' ? 'buy' : 'sell'))}</b> ${n} ${esc(t(n === 1 ? 'lot' : 'lots'))} ${esc(x.symbol)} ${num(l.strike)} ${esc(t(l.opt_type === 'CE' ? 'call' : 'put'))}, ${esc(t('about'))} ₹${num(l.price, 2)}</li>`;
+}
+function tradeBox(x) {
+  const p = x.plan, z = x.size, e = p.exit || {}, credit = p.kind === 'credit';
+  const stop = e.stop_premium ?? e.stop_value, tgt = e.target_premium ?? e.target_value;
+  const sells = p.legs.some(l => l.action === 'SELL');
+  return `<div class="box go"><div class="hd"><span class="nm">${esc(x.symbol)}</span><span class="px">${num(x.spot, 1)}</span></div>
+   <div class="say buy">${esc(t('idea'))}: ${esc(t(PLAIN_DIR[p.strategy] || 'range'))}</div>
+   <ol class="steps">${p.legs.map(l => legLine(x, l)).join('')}</ol>
+   <div class="fine" style="font-size:17px">${esc(t('expiry'))}: ${esc(x.expiry)}</div>
+   <div class="money"><div>${esc(t(credit ? 'receive' : 'pay'))}<b>₹${num(credit ? Math.abs(p.entry) * x.lot_size * z.lots : z.max_loss_total)}</b></div>
+    <div>${esc(t('maxLoss'))}<b style="color:var(--coralInk)">₹${num(z.max_loss_total)}</b></div>
+    <div>${esc(t('maxProfit'))}<b style="color:var(--put)">${z.max_profit_total ? '₹' + num(z.max_profit_total) : esc(t('unlimited'))}</b></div></div>
+   <p class="why">${stop != null ? `🔻 ${esc(t(credit ? 'exitLossCr' : 'exitLoss'))} <b>₹${num(stop, 2)}</b><br>` : ''}${tgt != null ? `✅ ${esc(t(credit ? 'exitProfitCr' : 'exitProfit'))} <b>₹${num(tgt, 2)}</b>` : ''}</p>
+   ${sells ? `<p class="fine" style="font-size:17px;margin:0">${esc(t('marginNote'))}</p>` : ''}
+   <div><button class="big-btn" type="button" data-copy="${esc(x.symbol)}">${esc(t('copy'))}</button></div>
+   <p class="fine" style="font-size:17px;margin:0">${esc(t('practiceSaved'))}</p></div>`;
+}
+function renderToday(st) {
+  const L = $('todayList');
+  if (!st) {
+    L.innerHTML = `<div class="box help"><div class="say" style="font-size:30px">${esc(t('howTitle'))}</div><p style="margin:0">${esc(t('how1'))}</p>
+     <code>python -m nse_options_agent start</code><p style="margin:0">${esc(t('how2'))}</p><p class="fine" style="font-size:18px;margin:0">${esc(t('how3'))}</p></div>`;
+    return;
+  }
+  const marks = ((st.paper || {}).open || []).filter(p => p.last_mark && p.last_mark.action !== 'HOLD');
+  const A = {EXIT: 'exitNow', 'BOOK PARTIAL': 'book', 'CHECK MANUALLY': 'checkMan'};
+  let h = marks.map(p => `<div class="box" style="border-color:var(--coral)"><div class="hd"><span class="nm">${esc(t('practiceNow'))} ${esc(p.id)}: ${esc(p.symbol)}</span></div>
+    <div class="say err">${esc(t(A[p.last_mark.action] || 'checkMan'))}</div><p class="why">${esc(t('pnl'))}: <b>₹${num(p.last_mark.pnl)}</b></p></div>`).join('');
+  h += st.watchlist.map(sym => {
+    const x = (st.signals || []).find(q => q.symbol === sym);
+    if (!x) return `<div class="box"><div class="hd"><span class="nm">${esc(sym)}</span></div><p class="why">${esc(t('waiting'))}</p></div>`;
+    if (x.error) return `<div class="box"><div class="hd"><span class="nm">${esc(sym)}</span></div><div class="say err">${esc(t('noDataBox'))}</div><p class="why">${esc(t('retrying'))}</p></div>`;
+    if (x.decision === 'TRADE') return tradeBox(x);
+    return `<div class="box"><div class="hd"><span class="nm">${esc(sym)}</span><span class="px">${num(x.spot, 1)}</span></div>
+     <div class="say wait">✋ ${esc(t('doNothing'))}</div><p class="why">${esc(plainWhy(x))}</p></div>`;
+  }).join('');
+  L.innerHTML = h;
+}
+$('todayList').addEventListener('click', e => {
+  const b = e.target.closest('[data-copy]'); if (!b || !S.st) return;
+  const x = S.st.signals.find(q => q.symbol === b.dataset.copy); if (!x || !x.plan) return;
+  const txt = x.plan.legs.map(l => `${l.action} ${x.size.lots} lot ${x.symbol} ${x.expiry} ${l.strike} ${l.opt_type} @ ${l.price}`).join('\n');
+  navigator.clipboard.writeText(txt).then(() => note(t('copied')), () => note(txt));
+});
 
 /* ---------- live state ---------- */
 function verdict(x) {
@@ -280,6 +427,7 @@ function renderState(st) {
   const sel = sigs.find(q => q.symbol === S.sel);
   const key = sel ? S.sel + (sel.time || '') + (sel.error || '') : '';
   if (sel && key !== S.shown) { S.shown = key; sel.error ? renderError(sel) : renderSignal(sel); }
+  renderBanner(st); renderToday(st);
   renderFeed(st.events || []);
   renderPaper(st.paper);
   renderSettings(set);
@@ -301,7 +449,7 @@ function renderSettings(set) {
   $('interval').value = set.interval_min; $('watch').value = set.watchlist.join(' '); $('autoPaper').checked = !!set.auto_paper;
 }
 async function poll() {
-  if (S.mode === 'preview') return;
+  if (S.mode !== 'live') return;
   try { renderState(await api('/api/state')); } catch (e) { $('dot').className = 'dot'; $('status').textContent = 'Local server stopped. Start it with: python -m nse_options_agent start'; }
 }
 
@@ -421,7 +569,8 @@ function renderReview(r) {
    <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Leg</th><th class="n">Exit price now</th></tr></thead><tbody>${Object.entries(r.current_prices).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${num(v, 2)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 async function checkExit() {
-  if (S.mode === 'preview') {
+  if (S.mode === 'off') return note(t('notConn'), true);
+  if (S.mode === 'demo') {
     if ($('pos').value.trim() !== window.DEMO.position) { $('pos').value = window.DEMO.position; note('Preview can only check its sample trade. On your computer run: python -m nse_options_agent start'); }
     renderReview(window.DEMO.review); return;
   }
@@ -443,11 +592,11 @@ function renderPaper(P) {
 }
 async function saveSettings(ev, path, data, msg) {
   ev.preventDefault();
-  if (S.mode === 'preview') return note('Preview only: settings are saved in the app on your computer.');
+  if (S.mode !== 'live') return note('Preview only: settings are saved in the app on your computer.');
   try { renderState(await api(path, data)); note(msg); } catch (e) { note(e.message, true); }
 }
 async function scanNow() {
-  if (S.mode === 'preview') return note('Preview with built-in sample data. On your computer run: python -m nse_options_agent start');
+  if (S.mode !== 'live') return note('Preview with built-in sample data. On your computer run: python -m nse_options_agent start');
   const b = $('refresh'); busy(b, true);
   try { await api('/api/refresh', {}); note('Scanning the watchlist...'); setTimeout(() => { poll(); busy(b, false); note(''); }, 2500); } catch (e) { busy(b, false); note(e.message, true); }
 }
@@ -464,24 +613,25 @@ $('tgF').addEventListener('submit', e => saveSettings(e, '/api/setup', {TELEGRAM
 addEventListener('hashchange', show);
 
 async function start() {
+  $('lang').onclick = () => { LANG = LANG === 'en' ? 'hi' : 'en'; try { localStorage.setItem('nseLang', LANG); } catch (x) {} applyLang(); };
+  applyLang();
   try { await api('/api/ping', null, 3000); }
   catch (e) {
-    if (!window.DEMO) { note('Local server not reachable. Start it with: python -m nse_options_agent start', true); show(); return; }
-    S.mode = 'preview';
-    renderState(window.DEMO.state);
-    $('xsym').value = 'NIFTY'; $('pos').value = window.DEMO.position; renderReview(window.DEMO.review);
-    note(LOCAL ? 'Preview: one autopilot scan on built-in sample data (not market prices).'
-      : 'Showing sample data (not market prices). To see your own live desk here, run on this computer: python -m nse_options_agent start. This page connects by itself once it is running (allow "local network access" if the browser asks).');
-    if (!LOCAL) { $('dot').className = 'dot'; $('status').textContent = 'Sample data · your desk is not running on this computer'; }
-    show();
-    if (!LOCAL) setInterval(async () => { try { await api('/api/ping', null, 2000); location.reload(); } catch (x) {} }, 8000);
+    const wantDemo = /[?&]demo/.test(location.search) && window.DEMO;
+    if (wantDemo) {
+      S.mode = 'demo';
+      renderState(window.DEMO.state);
+      $('xsym').value = 'NIFTY'; $('pos').value = window.DEMO.position; renderReview(window.DEMO.review);
+      show(); return;
+    }
+    S.mode = 'off'; renderBanner(null); renderToday(null); show();
+    setInterval(async () => { try { await api('/api/ping', null, 2000); location.reload(); } catch (x) {} }, 8000);
     return;
   }
   S.remote = !LOCAL;
   if (S.remote) {
-    note('Connected to the desk running on this computer.');
-    ['growwF', 'tgF'].forEach(f => $(f).querySelectorAll('input,button').forEach(x => x.disabled = true));
-    $('keysNote').innerHTML = 'For safety, keys can be entered only on the local page: <a href="http://127.0.0.1:8765/#settings">127.0.0.1:8765</a>. They are saved only on this computer.';
+    document.querySelectorAll('#v-settings input, #v-settings select, #v-settings button').forEach(x => x.disabled = true);
+    $('keysNote').textContent = t('setLocal') + ' http://127.0.0.1:8765/#settings';
   }
   show(); await poll(); setInterval(poll, 10000);
 }

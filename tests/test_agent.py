@@ -274,7 +274,7 @@ def test_web_dashboard_demo_and_preview(cfg, tmp_path):
         except urllib.error.HTTPError as e:
             return json.loads(e.read())
     try:
-        assert b"NSE options desk" in urllib.request.urlopen(base + "/").read()
+        assert b"Options helper" in urllib.request.urlopen(base + "/").read()
         st = json.loads(urllib.request.urlopen(base + "/api/state").read())
         assert st["watchlist"] == ["NIFTY", "BANKNIFTY"]
         by = {x["symbol"]: x for x in st["signals"]}
@@ -297,6 +297,12 @@ def test_web_dashboard_demo_and_preview(cfg, tmp_path):
         assert r.headers["Access-Control-Allow-Origin"] == gh
         assert post("/api/refresh", {}, {"Origin": gh})["ok"] is True
         assert "local page" in post("/api/setup", {"GROWW_TOTP_KEY": "x"}, {"Origin": gh})["error"]
+        assert "local page" in post("/api/settings", {"capital": 1}, {"Origin": gh})["error"]
+        # DNS rebinding: a request addressed to some other host name is refused
+        rb = urllib.request.Request(base + "/api/state", headers={"Host": "evil.example:8765"})
+        with pytest.raises(urllib.error.HTTPError):
+            urllib.request.urlopen(rb)
+        assert post("/api/refresh", {}, {"Host": "evil.example", "Origin": "http://evil.example"})["error"] == "forbidden"
     finally:
         srv.shutdown()
     out = export_preview(cfg, str(tmp_path / "p.html"))
