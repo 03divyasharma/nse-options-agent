@@ -9,8 +9,8 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: gh-pages              # shared with live-data.yml so the two never overwrite each other
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,6 +26,14 @@ jobs:
           mkdir -p _site
           python -m nse_options_agent start --export-preview _site/index.html
           touch _site/.nojekyll
+      - name: Keep the live data already published
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if git clone -q --depth 1 --branch gh-pages "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" _old; then
+            [ -f _old/state.json ] && cp _old/state.json _site/
+            [ -d _old/data ] && cp -r _old/data _site/
+          fi
+          true
       - name: Publish to gh-pages
         if: github.ref == 'refs/heads/main'
         run: |

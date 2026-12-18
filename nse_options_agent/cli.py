@@ -90,6 +90,10 @@ def _main(argv=None):
     u.add_argument("--no-browser", action="store_true")
     u.add_argument("--export-preview", metavar="FILE", help="write a static HTML preview with sample results and exit")
 
+    pb = sub.add_parser("publish", help="one autopilot pass written as static files (for the hosted page)")
+    pb.add_argument("--out", required=True, help="folder served by GitHub Pages")
+    pb.add_argument("--force", action="store_true", help="run even outside market hours")
+
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
     if args.capital:
@@ -149,6 +153,17 @@ def _main(argv=None):
             print("Wrote", export_preview(cfg, args.export_preview))
             return 0
         return serve(cfg, args.host, args.port, open_browser=not args.no_browser, demo=args.demo)
+
+    if args.cmd == "publish":
+        from .publish import publish
+        res = publish(cfg, args.out, force=args.force)
+        if not res["ran"]:
+            print("Outside market hours: nothing to do.")
+            return 0
+        for x in res["state"]["signals"]:
+            print(f"{x['symbol']}: " + (f"ERROR {x['error']}" if x.get("error") else
+                  f"spot {x['spot']:,.1f} {x['decision']} ({x['source']})"))
+        return 0
 
     if args.cmd == "setup":
         from .setup_wizard import run_setup

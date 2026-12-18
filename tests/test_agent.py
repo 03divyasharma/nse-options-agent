@@ -401,3 +401,80 @@ def test_autopilot_opens_and_closes_paper_trades(cfg):
     assert not journal.open_trades(cfg["data_dir"], "NIFTY")
     assert any(e["kind"] == "exit" for e in pilot.events) and any("CLOSED" in t for t in sent)
     assert in_session(cfg, datetime(2026, 12, 7, 10, 0)) and not in_session(cfg, datetime(2026, 12, 6, 10, 0))
+
+
+# ---------------------------------------------------------------- hosted page (GitHub publish)
+def test_publish_due_only_in_market_hours_plus_one_after_close(cfg):
+    from nse_options_agent.publish import due
+    mon = datetime(2026, 12, 7)
+    assert due(cfg, mon.replace(hour=8, minute=0), None)                       # first ever run
+    assert due(cfg, mon.replace(hour=11), "2026-12-07T10:55")                  # in session
+    assert not due(cfg, mon.replace(hour=9, minute=0), "2026-12-04T15:30")     # before the open
+    assert due(cfg, mon.replace(hour=15, minute=35), "2026-12-07T15:25")       # one run after the close
+    assert not due(cfg, mon.replace(hour=15, minute=40), "2026-12-07T15:35")   # ...only one
+    assert not due(cfg, datetime(2026, 12, 6, 11, 0), "2026-12-04T15:35")      # Sunday
+
+
+def test_publish_writes_state_and_keeps_paper_trades_between_runs(tmp_path, cfg):
+    import json
+    from datetime import timedelta
+    from nse_options_agent.demo import DEMO_NOW, DemoSource, demo_kw
+    from nse_options_agent.publish import publish
+    cfg["autopilot"]["watchlist"] = ["NIFTY"]
+    out = str(tmp_path / "site")
+    # after the close: prices shown, but no practice trade on closing quotes
+    late = DEMO_NOW.replace(hour=15, minute=35)
+    res = publish(dict(cfg), out, clients={"nse": DemoSource()}, clock=lambda: late, extra_kw=demo_kw)
+    st = json.load(open(os.path.join(out, "state.json")))
+    assert res["ran"] and st["hosted"] and st["session"]["start"] == "09:20"
+    assert st["signals"][0]["decision"] == "TRADE" and st["paper"]["stats"]["open"] == 0
+    assert st["next_run"] == "2026-12-08T09:20" and not st["settings"]["groww"]
+    # next morning in session: the same idea now opens a practice trade, kept on disk for the next run
+    nxt = DEMO_NOW + timedelta(days=1)
+    publish(dict(cfg), out, clients={"nse": DemoSource()}, clock=lambda: nxt, extra_kw=demo_kw)
+    st = json.load(open(os.path.join(out, "state.json")))
+    assert st["paper"]["stats"]["open"] == 1 and st["in_session"]
+    publish(dict(cfg), out, clients={"nse": DemoSource()}, clock=lambda: nxt + timedelta(minutes=5), extra_kw=demo_kw)
+    st = json.load(open(os.path.join(out, "state.json")))
+    assert st["paper"]["stats"]["open"] == 1 and st["last_run"] == "2026-12-08T11:05"
+    # before the open a run changes nothing
+    assert publish(dict(cfg), out, clients={"nse": DemoSource()}, clock=lambda: nxt.replace(hour=8),
+                   extra_kw=demo_kw)["ran"] is False
+
+
+def test_publish_refuses_secrets_in_public_folder(tmp_path, cfg):
+    from nse_options_agent.publish import publish
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "secrets.json").write_text("{}")
+    with pytest.raises(SystemExit):
+        publish(cfg, str(tmp_path), force=True)
+
+
+def test_nse_client_follows_com_to_in_redirect(monkeypatch):
+    """Since Dec 2026 www.nseindia.com answers 301 -> www.nseindia.in; the client must still get data."""
+    from nse_options_agent import data_nse
+
+    class R:
+        def __init__(self, code, text):
+            self.status_code, self.text = code, text
+
+        def json(self):
+            import json
+            return json.loads(self.text)
+
+    calls = []
+
+    class Sess:
+        headers, cookies = {}, {}
+
+        def get(self, url, params=None, timeout=None):
+            calls.append(url)               # requests follows the 301 itself; model the final answer
+            if "contract-info" in url:
+                return R(200, '{"expiryDates": ["22-Dec-2026", "29-Dec-2026"]}')
+            return R(200, "<html>")
+
+    cl = data_nse.NSEClient(["https://www.nseindia.com", "https://www.nseindia.in"])
+    cl.session = Sess()
+    from datetime import date
+    assert cl.expiries("NIFTY") == [date(2026, 12, 22), date(2026, 12, 29)]
+    assert calls[0].endswith("/option-chain")

@@ -12,10 +12,12 @@ An agent for **NSE index and stock options** (NIFTY, BANKNIFTY, FINNIFTY, MIDCPN
 - It alerts you on Telegram.
 
 **Live dashboard:** https://03divyasharma.github.io/nse-options-agent/
-- Without the desk running on your PC, the page shows sample data.
-- Once `python -m nse_options_agent start` is running on the same PC, the page connects to it by itself and shows your live desk. Allow "local network access" if Chrome asks. Safari blocks this; use the local page `http://127.0.0.1:8765` there.
-- Keys and settings can be changed only on the local page. The hosted page can only look.
-- Want to see how it looks without running anything? Open the link with `?demo=1` at the end. It shows sample prices, clearly marked DEMO.
+- Works on any phone or laptop. Nothing to install, nothing to press.
+- A scheduled GitHub job (`.github/workflows/live-data.yml`) fetches the NSE option chains every 5 minutes in market hours (09:20-15:25 IST), decides, paper-trades, and publishes the result next to the page. GitHub's schedule often runs a few minutes late, so prices can be 5-15 minutes old. The banner says LIVE, Market closed, or Updates are late.
+- The hosted job uses only the free NSE website. Groww keys are never put on GitHub. Capital for sizing comes from the repository variable `NSE_CAPITAL` (default 300000).
+- Everything the job publishes (prices, signals, paper trades) is public, like the page.
+- Want up-to-the-minute data, Groww, Telegram or your own settings? Run `python -m nse_options_agent start` on your PC and open `http://127.0.0.1:8765`.
+- Open the link with `?demo=1` at the end to see sample prices, clearly marked DEMO.
 
 It **never places real orders**. You read the signal and place the order yourself in your broker app.
 

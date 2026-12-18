@@ -267,6 +267,27 @@ async function api(path, data, ms) {
   if (!r.ok || j.error) throw new Error(j.error || ('HTTP ' + r.status));
   return j;
 }
+/* Hosted page: a GitHub job publishes state.json next to this page every few minutes (India time). */
+const istNow = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 16);
+function hostedAdapt(st) {
+  const now = istNow(), d = new Date(now + ':00Z'), day = d.getUTCDay(), hhmm = now.slice(11, 16), ss = st.session || {};
+  st.now = now;
+  st.in_session = day > 0 && day < 6 && hhmm >= (ss.start || '09:20') && hhmm <= (ss.end || '15:25');
+  st.late_min = 30;                      // GitHub's schedule often runs a few minutes late
+  st.opening = st.in_session && (st.last_run || '').slice(0, 10) !== now.slice(0, 10);
+  if (st.in_session && !st.opening) {    // next update is about one interval after the last one
+    const n = new Date(new Date(st.last_run + ':00Z').getTime() + st.interval_min * 60000).toISOString().slice(0, 16);
+    st.next_run = n > now ? n : now;
+  }
+  return st;
+}
+async function hostedState() {
+  const r = await fetch('state.json?t=' + Date.now(), {cache: 'no-store'});
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const st = await r.json();
+  if (!st.hosted) throw new Error('not a hosted state');
+  return hostedAdapt(st);
+}
 function busy(btn, on) { btn.disabled = on; if (on) { btn.dataset.t = btn.textContent; btn.textContent = 'Working...'; } else if (btn.dataset.t) btn.textContent = btn.dataset.t; }
 
 /* ---------- views ---------- */
@@ -298,7 +319,10 @@ const T = {
   practiceNow: 'Practice trade', hold: 'HOLD: keep it', exitNow: 'EXIT NOW', book: 'BOOK HALF PROFIT', checkMan: 'CHECK YOURSELF', pnl: 'Profit/loss now',
   howTitle: 'How to start (one time)', how1: 'On this computer, open the helper:', how2: 'Keep it running during market hours. This page will show live prices by itself.',
   how3: 'Using a phone? Live prices need the helper running somewhere. Ask your helper person to set it up.',
-  setLocal: 'Settings can be changed only on the computer that runs the helper.', waiting: 'Waiting for the first check...'},
+  setLocal: 'Settings can be changed only on the computer that runs the helper.', waiting: 'Waiting for the first check...',
+  setHosted: 'This page updates by itself every few minutes. Settings are changed by the person who set it up.',
+  hostedCheck: 'Checking your own trade works only in the helper on a computer.', autoUpd: 'This page updates by itself every few minutes.',
+  opening: 'Market open: waiting for the first update of the day'},
  hi: {title: 'ऑप्शन सहायक', navToday: 'आज', navPractice: 'अभ्यास ट्रेड', navSettings: 'सेटिंग', expert: 'विशेषज्ञ:', navCharts: 'चार्ट', navHistory: 'इतिहास', navCheck: 'ट्रेड जाँचें', langBtn: 'English',
   live: 'लाइव', updated: 'अपडेट', nextCheck: 'अगली जाँच अपने-आप', nothingPress: 'कुछ दबाने की ज़रूरत नहीं।',
   closed: 'मार्केट बंद है', opens: 'अगली जाँच', lastCheck: 'आख़िरी भाव',
@@ -318,7 +342,10 @@ const T = {
   practiceNow: 'अभ्यास ट्रेड', hold: 'रखे रहें', exitNow: 'अभी निकलें', book: 'आधा मुनाफ़ा लें', checkMan: 'ख़ुद जाँचें', pnl: 'अभी मुनाफ़ा/नुकसान',
   howTitle: 'शुरू कैसे करें (एक बार)', how1: 'इस कंप्यूटर पर सहायक चालू करें:', how2: 'मार्केट के समय इसे चालू रखें। यह पेज अपने-आप लाइव भाव दिखाएगा।',
   how3: 'फ़ोन पर हैं? लाइव भाव के लिए सहायक कहीं चालू होना चाहिए। जिसने सेट किया है उनसे कहें।',
-  setLocal: 'सेटिंग सिर्फ़ उसी कंप्यूटर पर बदली जा सकती है जिस पर सहायक चल रहा है।', waiting: 'पहली जाँच का इंतज़ार...'}
+  setLocal: 'सेटिंग सिर्फ़ उसी कंप्यूटर पर बदली जा सकती है जिस पर सहायक चल रहा है।', waiting: 'पहली जाँच का इंतज़ार...',
+  setHosted: 'यह पेज हर कुछ मिनट में अपने-आप अपडेट होता है। सेटिंग वही बदलते हैं जिन्होंने इसे सेट किया है।',
+  hostedCheck: 'अपना ट्रेड जाँचना सिर्फ़ कंप्यूटर वाले सहायक में होता है।', autoUpd: 'यह पेज हर कुछ मिनट में अपने-आप अपडेट होता है।',
+  opening: 'मार्केट खुल गया: आज के पहले अपडेट का इंतज़ार'}
 };
 let LANG = localStorage.getItem('nseLang') || 'en';
 const t = k => (T[LANG] && T[LANG][k]) || T.en[k] || k;
@@ -336,12 +363,13 @@ function renderBanner(st) {
   if (S.mode === 'demo') { cls = 'demo'; main = t('demo'); sub = ''; }
   else if (st) {
     const sigs = st.signals || [], good = sigs.filter(x => !x.error);
-    const late = st.in_session && st.last_run && (new Date(st.now) - new Date(st.last_run)) / 60000 > 3 * st.interval_min;
-    if (!sigs.length) { cls = 'closed'; main = t('waiting'); sub = ''; }
+    const late = st.in_session && st.last_run && (new Date(st.now) - new Date(st.last_run)) / 60000 > (st.late_min || 3 * st.interval_min);
+    if (st.opening) { cls = 'closed'; main = t('opening'); sub = `${t('lastCheck')} ${esc((st.last_run || '').slice(5, 10))} ${hm(st.last_run)}. ${t('autoUpd')}`; }
+    else if (!sigs.length) { cls = 'closed'; main = t('waiting'); sub = ''; }
     else if (!good.length) { cls = 'bad'; main = t('noData'); sub = t('noDataSub'); }
     else if (good.some(x => String(x.source).startsWith('STALE'))) { cls = 'bad'; main = t('stale'); sub = t('noDataSub'); }
     else if (late) { cls = 'bad'; main = t('late'); sub = `${t('lateSub')} ${hm(st.last_run)}`; }
-    else if (st.in_session) { cls = 'ok'; main = `${t('live')} · ${t('updated')} ${hm(st.last_run)}`; sub = `${t('nextCheck')} ${hm(st.next_run)}. ${t('nothingPress')}`; }
+    else if (st.in_session) { cls = 'ok'; main = `${t('live')} · ${t('updated')} ${hm(st.last_run)}`; sub = S.mode === 'hosted' ? `${t('autoUpd')} ${t('nothingPress')}` : `${t('nextCheck')} ${hm(st.next_run)}. ${t('nothingPress')}`; }
     else { cls = 'closed'; main = t('closed'); sub = `${t('lastCheck')} ${hm(st.last_run)} · ${t('opens')} ${esc((st.next_run || '').slice(5, 10))} ${hm(st.next_run)}`; }
   }
   b.className = 'banner ' + cls;
@@ -449,6 +477,7 @@ function renderSettings(set) {
   $('interval').value = set.interval_min; $('watch').value = set.watchlist.join(' '); $('autoPaper').checked = !!set.auto_paper;
 }
 async function poll() {
+  if (S.mode === 'hosted') { try { renderState(await hostedState()); } catch (e) { /* keep showing the last copy; the banner turns "late" by itself */ if (S.st) renderState(hostedAdapt(S.st)); } return; }
   if (S.mode !== 'live') return;
   try { renderState(await api('/api/state')); } catch (e) { $('dot').className = 'dot'; $('status').textContent = 'Local server stopped. Start it with: python -m nse_options_agent start'; }
 }
@@ -570,6 +599,7 @@ function renderReview(r) {
 }
 async function checkExit() {
   if (S.mode === 'off') return note(t('notConn'), true);
+  if (S.mode === 'hosted') return note(t('hostedCheck'));
   if (S.mode === 'demo') {
     if ($('pos').value.trim() !== window.DEMO.position) { $('pos').value = window.DEMO.position; note('Preview can only check its sample trade. On your computer run: python -m nse_options_agent start'); }
     renderReview(window.DEMO.review); return;
@@ -592,10 +622,12 @@ function renderPaper(P) {
 }
 async function saveSettings(ev, path, data, msg) {
   ev.preventDefault();
+  if (S.mode === 'hosted') return note(t('setHosted'));
   if (S.mode !== 'live') return note('Preview only: settings are saved in the app on your computer.');
   try { renderState(await api(path, data)); note(msg); } catch (e) { note(e.message, true); }
 }
 async function scanNow() {
+  if (S.mode === 'hosted') { await poll(); return note(t('autoUpd')); }
   if (S.mode !== 'live') return note('Preview with built-in sample data. On your computer run: python -m nse_options_agent start');
   const b = $('refresh'); busy(b, true);
   try { await api('/api/refresh', {}); note('Scanning the watchlist...'); setTimeout(() => { poll(); busy(b, false); note(''); }, 2500); } catch (e) { busy(b, false); note(e.message, true); }
@@ -615,6 +647,18 @@ addEventListener('hashchange', show);
 async function start() {
   $('lang').onclick = () => { LANG = LANG === 'en' ? 'hi' : 'en'; try { localStorage.setItem('nseLang', LANG); } catch (x) {} applyLang(); };
   applyLang();
+  const q = new URLSearchParams(location.search);
+  if (!LOCAL && !q.has('api') && !q.has('demo')) {
+    try {
+      const st = await hostedState();
+      S.mode = 'hosted';
+      document.querySelectorAll('#v-settings input, #v-settings select, #v-settings button').forEach(x => x.disabled = true);
+      $('keysNote').textContent = t('setHosted');
+      renderState(st); show(); setInterval(poll, 60000);
+      addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+      return;
+    } catch (e) { /* no published data: look for the helper on this computer */ }
+  }
   try { await api('/api/ping', null, 3000); }
   catch (e) {
     const wantDemo = /[?&]demo/.test(location.search) && window.DEMO;
