@@ -1,0 +1,101 @@
+[
+  {
+    "id": "P0001",
+    "symbol": "MIDCPNIFTY",
+    "expiry": "2026-12-29",
+    "opened": "2026-12-21T10:52",
+    "strategy": "LONG_PE",
+    "lot_size": 120,
+    "lots": 1,
+    "legs": [
+      {
+        "action": "BUY",
+        "opt_type": "PE",
+        "strike": 14550.0,
+        "price": 133.0,
+        "lots": 1
+      }
+    ],
+    "entry_net": 133.0,
+    "exit_rules": [
+      "Exit if premium falls to 93.10 (30% loss) or MIDCPNIFTY closes above 14713",
+      "Book half at 212.80 (1:2); trail the rest with stop at cost",
+      "Do not carry into the last day before expiry: exit by 15:00 the day before expiry"
+    ],
+    "status": "OPEN",
+    "spot_at_entry": 14515.15,
+    "view": "BEARISH",
+    "confidence": 92,
+    "last_mark": {
+      "time": "2026-12-23T15:18",
+      "pnl": 17886.0,
+      "action": "BOOK PARTIAL"
+    }
+  },
+  {
+    "id": "P0002",
+    "symbol": "NIFTY",
+    "expiry": "2026-12-29",
+    "opened": "2026-12-23T15:18",
+    "strategy": "LONG_CE",
+    "lot_size": 65,
+    "lots": 2,
+    "legs": [
+      {
+        "action": "BUY",
+        "opt_type": "CE",
+        "strike": 25500.0,
+        "price": 130.45,
+        "lots": 2
+      }
+    ],
+    "entry_net": 130.45,
+    "exit_rules": [
+      "Exit if premium falls to 91.31 (30% loss) or NIFTY closes below 25400",
+      "Book half at 208.72 (1:2); trail the rest with stop at cost",
+      "Do not carry into the last day before expiry: exit by 15:00 the day before expiry"
+    ],
+    "status": "OPEN",
+    "spot_at_entry": 25444.05,
+    "view": "BULLISH",
+    "confidence": 64,
+    "last_mark": {
+      "time": "2026-12-23T15:18",
+      "pnl": 345.0,
+      "action": "HOLD"
+    }
+  },
+  {
+    "id": "P0003",
+    "symbol": "BANKNIFTY",
+    "expiry": "2026-12-29",
+    "opened": "2026-12-23T15:18",
+    "strategy": "LONG_CE",
+    "lot_size": 30,
+    "lots": 1,
+    "legs": [
+      {
+        "action": "BUY",
+        "opt_type": "CE",
+        "strike": 62900.0,
+        "price": 441.75,
+        "lots": 1
+      }
+    ],
+    "entry_net": 441.75,
+    "exit_rules": [
+      "Exit if premium falls to 309.22 (30% loss) or BANKNIFTY closes below 62410",
+      "Book half at 706.80 (1:2); trail the rest with stop at cost",
+      "Do not carry into the last day before expiry: exit by 15:00 the day before expiry"
+    ],
+    "status": "OPEN",
+    "spot_at_entry": 62819.4,
+    "view": "BULLISH",
+    "confidence": 67,
+    "last_mark": {
+      "time": "2026-12-23T15:18",
+      "pnl": -48.0,
+      "action": "HOLD"
+    }
+  }
+]

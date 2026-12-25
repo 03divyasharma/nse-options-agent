@@ -1,0 +1,276 @@
+{"symbol": "NIFTY", "time": "2026-12-18T22:38", "spot": 25728.55, "expiry": "2026-12-22", "dte": 3.7, "decision": "TRADE", "view": "BULLISH", "confidence": 81, "vol": "LOW", "strategy": "LONG_CE", "legs": ["BUY 25750 CE @ 119.15"]}
+{"symbol": "BANKNIFTY", "time": "2026-12-18T22:38", "spot": 63909.6, "expiry": "2026-12-29", "dte": 10.7, "decision": "TRADE", "view": "BULLISH", "confidence": 80, "vol": "LOW", "strategy": "LONG_CE", "legs": ["BUY 64000 CE @ 651.60"]}
+{"symbol": "FINNIFTY", "time": "2026-12-18T22:38", "spot": 28707.2, "expiry": "2026-12-29", "dte": 10.7, "decision": "WAIT", "view": "BULLISH", "confidence": 69, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-18T22:38", "spot": 14635.35, "expiry": "2026-12-29", "dte": 10.7, "decision": "WAIT", "view": "BULLISH", "confidence": 62, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T10:06", "spot": 25593.7, "expiry": "2026-12-29", "dte": 8.22, "decision": "WAIT", "view": "NEUTRAL", "confidence": 72, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T10:06", "spot": 63274.4, "expiry": "2026-12-29", "dte": 8.22, "decision": "WAIT", "view": "NEUTRAL", "confidence": 38, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T10:06", "spot": 28530.15, "expiry": "2026-12-29", "dte": 8.22, "decision": "WAIT", "view": "NEUTRAL", "confidence": 40, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T10:06", "spot": 14505.95, "expiry": "2026-12-29", "dte": 8.22, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T10:18", "spot": 25563.75, "expiry": "2026-12-29", "dte": 8.22, "decision": "WAIT", "view": "NEUTRAL", "confidence": 69, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T10:18", "spot": 63246.0, "expiry": "2026-12-29", "dte": 8.22, "decision": "WAIT", "view": "NEUTRAL", "confidence": 38, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T10:18", "spot": 28513.7, "expiry": "2026-12-29", "dte": 8.22, "decision": "WAIT", "view": "NEUTRAL", "confidence": 40, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T10:18", "spot": 14492.7, "expiry": "2026-12-29", "dte": 8.22, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T10:27", "spot": 25560.5, "expiry": "2026-12-29", "dte": 8.21, "decision": "WAIT", "view": "NEUTRAL", "confidence": 68, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T10:27", "spot": 63240.0, "expiry": "2026-12-29", "dte": 8.21, "decision": "WAIT", "view": "NEUTRAL", "confidence": 37, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T10:27", "spot": 28507.9, "expiry": "2026-12-29", "dte": 8.21, "decision": "WAIT", "view": "NEUTRAL", "confidence": 44, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T10:27", "spot": 14488.5, "expiry": "2026-12-29", "dte": 8.21, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T10:32", "spot": 25594.05, "expiry": "2026-12-29", "dte": 8.21, "decision": "WAIT", "view": "NEUTRAL", "confidence": 66, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T10:32", "spot": 63309.65, "expiry": "2026-12-29", "dte": 8.21, "decision": "WAIT", "view": "NEUTRAL", "confidence": 55, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T10:32", "spot": 28539.25, "expiry": "2026-12-29", "dte": 8.21, "decision": "WAIT", "view": "NEUTRAL", "confidence": 44, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T10:32", "spot": 14500.15, "expiry": "2026-12-29", "dte": 8.21, "decision": "WAIT", "view": "BEARISH", "confidence": 91, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T10:37", "spot": 25595.1, "expiry": "2026-12-29", "dte": 8.2, "decision": "WAIT", "view": "NEUTRAL", "confidence": 66, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T10:37", "spot": 63297.8, "expiry": "2026-12-29", "dte": 8.2, "decision": "WAIT", "view": "NEUTRAL", "confidence": 56, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T10:37", "spot": 28533.7, "expiry": "2026-12-29", "dte": 8.2, "decision": "WAIT", "view": "NEUTRAL", "confidence": 47, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T10:37", "spot": 14508.6, "expiry": "2026-12-29", "dte": 8.2, "decision": "WAIT", "view": "BEARISH", "confidence": 91, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T10:42", "spot": 25593.2, "expiry": "2026-12-29", "dte": 8.2, "decision": "WAIT", "view": "NEUTRAL", "confidence": 66, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T10:42", "spot": 63246.9, "expiry": "2026-12-29", "dte": 8.2, "decision": "WAIT", "view": "NEUTRAL", "confidence": 38, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T10:42", "spot": 28521.6, "expiry": "2026-12-29", "dte": 8.2, "decision": "WAIT", "view": "NEUTRAL", "confidence": 40, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T10:42", "spot": 14495.7, "expiry": "2026-12-29", "dte": 8.2, "decision": "WAIT", "view": "BEARISH", "confidence": 91, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T10:47", "spot": 25591.25, "expiry": "2026-12-29", "dte": 8.2, "decision": "WAIT", "view": "NEUTRAL", "confidence": 65, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T10:47", "spot": 63239.35, "expiry": "2026-12-29", "dte": 8.2, "decision": "WAIT", "view": "NEUTRAL", "confidence": 38, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T10:47", "spot": 28519.8, "expiry": "2026-12-29", "dte": 8.2, "decision": "WAIT", "view": "NEUTRAL", "confidence": 40, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T10:47", "spot": 14499.8, "expiry": "2026-12-29", "dte": 8.2, "decision": "WAIT", "view": "BEARISH", "confidence": 91, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T10:52", "spot": 25608.35, "expiry": "2026-12-29", "dte": 8.19, "decision": "WAIT", "view": "NEUTRAL", "confidence": 65, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T10:52", "spot": 63253.45, "expiry": "2026-12-29", "dte": 8.19, "decision": "WAIT", "view": "NEUTRAL", "confidence": 38, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T10:52", "spot": 28539.1, "expiry": "2026-12-29", "dte": 8.19, "decision": "WAIT", "view": "NEUTRAL", "confidence": 42, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T10:52", "spot": 14515.15, "expiry": "2026-12-29", "dte": 8.19, "decision": "TRADE", "view": "BEARISH", "confidence": 92, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 14550 PE @ 133.00"]}
+{"symbol": "NIFTY", "time": "2026-12-21T10:57", "spot": 25619.6, "expiry": "2026-12-29", "dte": 8.19, "decision": "WAIT", "view": "NEUTRAL", "confidence": 65, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T10:57", "spot": 63279.85, "expiry": "2026-12-29", "dte": 8.19, "decision": "WAIT", "view": "NEUTRAL", "confidence": 56, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T10:57", "spot": 28550.65, "expiry": "2026-12-29", "dte": 8.19, "decision": "WAIT", "view": "NEUTRAL", "confidence": 40, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T10:57", "spot": 14513.5, "expiry": "2026-12-29", "dte": 8.19, "decision": "TRADE", "view": "BEARISH", "confidence": 91, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 14550 PE @ 132.65"]}
+{"symbol": "NIFTY", "time": "2026-12-21T11:02", "spot": 25624.0, "expiry": "2026-12-29", "dte": 8.19, "decision": "WAIT", "view": "NEUTRAL", "confidence": 64, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T11:02", "spot": 63244.9, "expiry": "2026-12-29", "dte": 8.19, "decision": "WAIT", "view": "NEUTRAL", "confidence": 38, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T11:02", "spot": 28549.05, "expiry": "2026-12-29", "dte": 8.19, "decision": "WAIT", "view": "NEUTRAL", "confidence": 40, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T11:02", "spot": 14513.35, "expiry": "2026-12-29", "dte": 8.19, "decision": "TRADE", "view": "BEARISH", "confidence": 88, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 14550 PE @ 132.10"]}
+{"symbol": "NIFTY", "time": "2026-12-21T11:07", "spot": 25621.1, "expiry": "2026-12-29", "dte": 8.18, "decision": "WAIT", "view": "NEUTRAL", "confidence": 63, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T11:07", "spot": 63235.7, "expiry": "2026-12-29", "dte": 8.18, "decision": "WAIT", "view": "NEUTRAL", "confidence": 38, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T11:07", "spot": 28551.0, "expiry": "2026-12-29", "dte": 8.18, "decision": "WAIT", "view": "NEUTRAL", "confidence": 44, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T11:07", "spot": 14513.2, "expiry": "2026-12-29", "dte": 8.18, "decision": "TRADE", "view": "BEARISH", "confidence": 88, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 14550 PE @ 133.65"]}
+{"symbol": "NIFTY", "time": "2026-12-21T11:12", "spot": 25614.8, "expiry": "2026-12-29", "dte": 8.18, "decision": "WAIT", "view": "NEUTRAL", "confidence": 61, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T11:12", "spot": 63174.75, "expiry": "2026-12-29", "dte": 8.18, "decision": "WAIT", "view": "NEUTRAL", "confidence": 37, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T11:12", "spot": 28545.35, "expiry": "2026-12-29", "dte": 8.18, "decision": "WAIT", "view": "NEUTRAL", "confidence": 40, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T11:12", "spot": 14507.85, "expiry": "2026-12-29", "dte": 8.18, "decision": "WAIT", "view": "BEARISH", "confidence": 87, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T11:18", "spot": 25598.0, "expiry": "2026-12-29", "dte": 8.17, "decision": "WAIT", "view": "NEUTRAL", "confidence": 70, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T11:18", "spot": 63123.0, "expiry": "2026-12-29", "dte": 8.17, "decision": "WAIT", "view": "NEUTRAL", "confidence": 36, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T11:18", "spot": 28521.75, "expiry": "2026-12-29", "dte": 8.17, "decision": "WAIT", "view": "NEUTRAL", "confidence": 41, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T11:18", "spot": 14489.1, "expiry": "2026-12-29", "dte": 8.17, "decision": "WAIT", "view": "BEARISH", "confidence": 88, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T11:22", "spot": 25612.05, "expiry": "2026-12-29", "dte": 8.17, "decision": "WAIT", "view": "NEUTRAL", "confidence": 69, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T11:22", "spot": 63195.25, "expiry": "2026-12-29", "dte": 8.17, "decision": "WAIT", "view": "NEUTRAL", "confidence": 58, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T11:22", "spot": 28541.15, "expiry": "2026-12-29", "dte": 8.17, "decision": "WAIT", "view": "NEUTRAL", "confidence": 50, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T11:22", "spot": 14496.55, "expiry": "2026-12-29", "dte": 8.17, "decision": "WAIT", "view": "BEARISH", "confidence": 88, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T11:28", "spot": 25608.0, "expiry": "2026-12-29", "dte": 8.17, "decision": "WAIT", "view": "NEUTRAL", "confidence": 69, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T11:28", "spot": 63184.2, "expiry": "2026-12-29", "dte": 8.17, "decision": "WAIT", "view": "NEUTRAL", "confidence": 37, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T11:28", "spot": 28532.9, "expiry": "2026-12-29", "dte": 8.17, "decision": "WAIT", "view": "NEUTRAL", "confidence": 57, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T11:28", "spot": 14485.2, "expiry": "2026-12-29", "dte": 8.17, "decision": "WAIT", "view": "BEARISH", "confidence": 88, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T11:33", "spot": 25598.1, "expiry": "2026-12-29", "dte": 8.16, "decision": "WAIT", "view": "NEUTRAL", "confidence": 68, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T11:33", "spot": 63187.9, "expiry": "2026-12-29", "dte": 8.16, "decision": "WAIT", "view": "NEUTRAL", "confidence": 37, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T11:33", "spot": 28532.45, "expiry": "2026-12-29", "dte": 8.16, "decision": "WAIT", "view": "NEUTRAL", "confidence": 56, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T11:33", "spot": 14479.2, "expiry": "2026-12-29", "dte": 8.16, "decision": "TRADE", "view": "BEARISH", "confidence": 87, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 14500 PE @ 128.35"]}
+{"symbol": "NIFTY", "time": "2026-12-21T11:38", "spot": 25599.2, "expiry": "2026-12-29", "dte": 8.16, "decision": "WAIT", "view": "NEUTRAL", "confidence": 68, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T11:38", "spot": 63210.05, "expiry": "2026-12-29", "dte": 8.16, "decision": "WAIT", "view": "NEUTRAL", "confidence": 37, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T11:38", "spot": 28528.9, "expiry": "2026-12-29", "dte": 8.16, "decision": "WAIT", "view": "NEUTRAL", "confidence": 57, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T11:38", "spot": 14484.45, "expiry": "2026-12-29", "dte": 8.16, "decision": "WAIT", "view": "BEARISH", "confidence": 88, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T11:43", "spot": 25587.7, "expiry": "2026-12-29", "dte": 8.16, "decision": "WAIT", "view": "NEUTRAL", "confidence": 69, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T11:43", "spot": 63180.6, "expiry": "2026-12-29", "dte": 8.16, "decision": "WAIT", "view": "NEUTRAL", "confidence": 37, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T11:43", "spot": 28523.75, "expiry": "2026-12-29", "dte": 8.16, "decision": "WAIT", "view": "NEUTRAL", "confidence": 56, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T11:43", "spot": 14471.45, "expiry": "2026-12-29", "dte": 8.16, "decision": "TRADE", "view": "BEARISH", "confidence": 88, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 14500 PE @ 131.50"]}
+{"symbol": "NIFTY", "time": "2026-12-21T11:48", "spot": 25595.35, "expiry": "2026-12-29", "dte": 8.15, "decision": "WAIT", "view": "NEUTRAL", "confidence": 68, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T11:48", "spot": 63230.8, "expiry": "2026-12-29", "dte": 8.15, "decision": "WAIT", "view": "NEUTRAL", "confidence": 37, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T11:48", "spot": 28534.05, "expiry": "2026-12-29", "dte": 8.15, "decision": "WAIT", "view": "NEUTRAL", "confidence": 56, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T11:48", "spot": 14477.05, "expiry": "2026-12-29", "dte": 8.15, "decision": "TRADE", "view": "BEARISH", "confidence": 88, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 14500 PE @ 128.75"]}
+{"symbol": "NIFTY", "time": "2026-12-21T11:53", "spot": 25597.15, "expiry": "2026-12-29", "dte": 8.15, "decision": "WAIT", "view": "NEUTRAL", "confidence": 67, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T11:53", "spot": 63218.3, "expiry": "2026-12-29", "dte": 8.15, "decision": "WAIT", "view": "NEUTRAL", "confidence": 37, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T11:53", "spot": 28543.0, "expiry": "2026-12-29", "dte": 8.15, "decision": "WAIT", "view": "NEUTRAL", "confidence": 58, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T11:53", "spot": 14480.85, "expiry": "2026-12-29", "dte": 8.15, "decision": "TRADE", "view": "BEARISH", "confidence": 89, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 14500 PE @ 125.00"]}
+{"symbol": "NIFTY", "time": "2026-12-21T11:58", "spot": 25586.65, "expiry": "2026-12-29", "dte": 8.15, "decision": "WAIT", "view": "NEUTRAL", "confidence": 68, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T11:58", "spot": 63189.05, "expiry": "2026-12-29", "dte": 8.15, "decision": "WAIT", "view": "NEUTRAL", "confidence": 37, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T11:58", "spot": 28528.05, "expiry": "2026-12-29", "dte": 8.15, "decision": "WAIT", "view": "NEUTRAL", "confidence": 63, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T11:58", "spot": 14467.0, "expiry": "2026-12-29", "dte": 8.15, "decision": "TRADE", "view": "BEARISH", "confidence": 90, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 14500 PE @ 131.45"]}
+{"symbol": "NIFTY", "time": "2026-12-21T12:03", "spot": 25577.9, "expiry": "2026-12-29", "dte": 8.14, "decision": "WAIT", "view": "NEUTRAL", "confidence": 69, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T12:03", "spot": 63171.4, "expiry": "2026-12-29", "dte": 8.14, "decision": "WAIT", "view": "NEUTRAL", "confidence": 37, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T12:03", "spot": 28520.3, "expiry": "2026-12-29", "dte": 8.14, "decision": "WAIT", "view": "NEUTRAL", "confidence": 73, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T12:03", "spot": 14466.0, "expiry": "2026-12-29", "dte": 8.14, "decision": "TRADE", "view": "BEARISH", "confidence": 90, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 14500 PE @ 134.35"]}
+{"symbol": "NIFTY", "time": "2026-12-21T12:08", "spot": 25584.2, "expiry": "2026-12-29", "dte": 8.14, "decision": "WAIT", "view": "NEUTRAL", "confidence": 68, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T12:08", "spot": 63180.9, "expiry": "2026-12-29", "dte": 8.14, "decision": "WAIT", "view": "NEUTRAL", "confidence": 37, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T12:08", "spot": 28521.5, "expiry": "2026-12-29", "dte": 8.14, "decision": "WAIT", "view": "NEUTRAL", "confidence": 74, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T12:08", "spot": 14464.8, "expiry": "2026-12-29", "dte": 8.14, "decision": "TRADE", "view": "BEARISH", "confidence": 91, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 14500 PE @ 132.80"]}
+{"symbol": "NIFTY", "time": "2026-12-21T12:13", "spot": 25575.5, "expiry": "2026-12-29", "dte": 8.14, "decision": "WAIT", "view": "NEUTRAL", "confidence": 65, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T12:13", "spot": 63135.4, "expiry": "2026-12-29", "dte": 8.14, "decision": "WAIT", "view": "NEUTRAL", "confidence": 36, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T12:13", "spot": 28507.45, "expiry": "2026-12-29", "dte": 8.14, "decision": "WAIT", "view": "NEUTRAL", "confidence": 72, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T12:13", "spot": 14458.05, "expiry": "2026-12-29", "dte": 8.14, "decision": "WAIT", "view": "BEARISH", "confidence": 91, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T12:18", "spot": 25574.05, "expiry": "2026-12-29", "dte": 8.13, "decision": "WAIT", "view": "NEUTRAL", "confidence": 63, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T12:18", "spot": 63142.55, "expiry": "2026-12-29", "dte": 8.13, "decision": "WAIT", "view": "NEUTRAL", "confidence": 36, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T12:18", "spot": 28511.55, "expiry": "2026-12-29", "dte": 8.13, "decision": "WAIT", "view": "NEUTRAL", "confidence": 59, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T12:18", "spot": 14457.15, "expiry": "2026-12-29", "dte": 8.13, "decision": "TRADE", "view": "BEARISH", "confidence": 91, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 14500 PE @ 137.55"]}
+{"symbol": "NIFTY", "time": "2026-12-21T12:23", "spot": 25562.7, "expiry": "2026-12-29", "dte": 8.13, "decision": "WAIT", "view": "NEUTRAL", "confidence": 63, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T12:23", "spot": 63095.15, "expiry": "2026-12-29", "dte": 8.13, "decision": "WAIT", "view": "NEUTRAL", "confidence": 35, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T12:23", "spot": 28494.15, "expiry": "2026-12-29", "dte": 8.13, "decision": "WAIT", "view": "NEUTRAL", "confidence": 67, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T12:23", "spot": 14448.05, "expiry": "2026-12-29", "dte": 8.13, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T12:27", "spot": 25557.45, "expiry": "2026-12-29", "dte": 8.13, "decision": "WAIT", "view": "NEUTRAL", "confidence": 62, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T12:27", "spot": 63092.35, "expiry": "2026-12-29", "dte": 8.13, "decision": "WAIT", "view": "NEUTRAL", "confidence": 35, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T12:27", "spot": 28491.1, "expiry": "2026-12-29", "dte": 8.13, "decision": "WAIT", "view": "NEUTRAL", "confidence": 68, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T12:27", "spot": 14446.3, "expiry": "2026-12-29", "dte": 8.13, "decision": "WAIT", "view": "BEARISH", "confidence": 91, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T12:33", "spot": 25570.55, "expiry": "2026-12-29", "dte": 8.12, "decision": "WAIT", "view": "NEUTRAL", "confidence": 61, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T12:33", "spot": 63118.4, "expiry": "2026-12-29", "dte": 8.12, "decision": "WAIT", "view": "NEUTRAL", "confidence": 35, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T12:33", "spot": 28514.4, "expiry": "2026-12-29", "dte": 8.12, "decision": "WAIT", "view": "NEUTRAL", "confidence": 66, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T12:33", "spot": 14458.45, "expiry": "2026-12-29", "dte": 8.12, "decision": "WAIT", "view": "BEARISH", "confidence": 93, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T12:37", "spot": 25566.0, "expiry": "2026-12-29", "dte": 8.12, "decision": "WAIT", "view": "NEUTRAL", "confidence": 61, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T12:37", "spot": 63102.45, "expiry": "2026-12-29", "dte": 8.12, "decision": "WAIT", "view": "NEUTRAL", "confidence": 35, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T12:37", "spot": 28507.95, "expiry": "2026-12-29", "dte": 8.12, "decision": "WAIT", "view": "NEUTRAL", "confidence": 68, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T12:37", "spot": 14442.25, "expiry": "2026-12-29", "dte": 8.12, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T12:43", "spot": 25557.4, "expiry": "2026-12-29", "dte": 8.12, "decision": "WAIT", "view": "NEUTRAL", "confidence": 61, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T12:43", "spot": 63094.15, "expiry": "2026-12-29", "dte": 8.12, "decision": "WAIT", "view": "NEUTRAL", "confidence": 35, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T12:43", "spot": 28497.15, "expiry": "2026-12-29", "dte": 8.12, "decision": "WAIT", "view": "NEUTRAL", "confidence": 70, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T12:43", "spot": 14443.25, "expiry": "2026-12-29", "dte": 8.12, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T12:47", "spot": 25565.5, "expiry": "2026-12-29", "dte": 8.11, "decision": "WAIT", "view": "NEUTRAL", "confidence": 60, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T12:47", "spot": 63153.1, "expiry": "2026-12-29", "dte": 8.11, "decision": "WAIT", "view": "NEUTRAL", "confidence": 35, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T12:47", "spot": 28512.75, "expiry": "2026-12-29", "dte": 8.11, "decision": "WAIT", "view": "NEUTRAL", "confidence": 70, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T12:47", "spot": 14447.15, "expiry": "2026-12-29", "dte": 8.11, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T12:53", "spot": 25558.85, "expiry": "2026-12-29", "dte": 8.11, "decision": "WAIT", "view": "NEUTRAL", "confidence": 60, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T12:53", "spot": 63131.1, "expiry": "2026-12-29", "dte": 8.11, "decision": "WAIT", "view": "NEUTRAL", "confidence": 35, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T12:53", "spot": 28499.85, "expiry": "2026-12-29", "dte": 8.11, "decision": "WAIT", "view": "NEUTRAL", "confidence": 69, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T12:53", "spot": 14439.05, "expiry": "2026-12-29", "dte": 8.11, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T12:58", "spot": 25544.35, "expiry": "2026-12-29", "dte": 8.11, "decision": "WAIT", "view": "NEUTRAL", "confidence": 61, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T12:58", "spot": 63085.15, "expiry": "2026-12-29", "dte": 8.11, "decision": "WAIT", "view": "NEUTRAL", "confidence": 35, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T12:58", "spot": 28489.95, "expiry": "2026-12-29", "dte": 8.11, "decision": "WAIT", "view": "NEUTRAL", "confidence": 70, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T12:58", "spot": 14423.7, "expiry": "2026-12-29", "dte": 8.11, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T13:03", "spot": 25563.3, "expiry": "2026-12-29", "dte": 8.1, "decision": "WAIT", "view": "NEUTRAL", "confidence": 61, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T13:03", "spot": 63119.05, "expiry": "2026-12-29", "dte": 8.1, "decision": "WAIT", "view": "NEUTRAL", "confidence": 56, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T13:03", "spot": 28498.95, "expiry": "2026-12-29", "dte": 8.1, "decision": "WAIT", "view": "NEUTRAL", "confidence": 71, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T13:03", "spot": 14438.6, "expiry": "2026-12-29", "dte": 8.1, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T13:08", "spot": 25574.7, "expiry": "2026-12-29", "dte": 8.1, "decision": "WAIT", "view": "NEUTRAL", "confidence": 61, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T13:08", "spot": 63103.15, "expiry": "2026-12-29", "dte": 8.1, "decision": "WAIT", "view": "NEUTRAL", "confidence": 56, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T13:08", "spot": 28503.1, "expiry": "2026-12-29", "dte": 8.1, "decision": "WAIT", "view": "NEUTRAL", "confidence": 70, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T13:08", "spot": 14437.8, "expiry": "2026-12-29", "dte": 8.1, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T13:13", "spot": 25590.75, "expiry": "2026-12-29", "dte": 8.09, "decision": "WAIT", "view": "NEUTRAL", "confidence": 59, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T13:13", "spot": 63151.3, "expiry": "2026-12-29", "dte": 8.09, "decision": "WAIT", "view": "NEUTRAL", "confidence": 56, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T13:13", "spot": 28536.05, "expiry": "2026-12-29", "dte": 8.09, "decision": "WAIT", "view": "NEUTRAL", "confidence": 69, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T13:13", "spot": 14445.0, "expiry": "2026-12-29", "dte": 8.09, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T13:18", "spot": 25581.45, "expiry": "2026-12-29", "dte": 8.09, "decision": "WAIT", "view": "NEUTRAL", "confidence": 61, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T13:18", "spot": 63123.55, "expiry": "2026-12-29", "dte": 8.09, "decision": "WAIT", "view": "NEUTRAL", "confidence": 35, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T13:18", "spot": 28514.5, "expiry": "2026-12-29", "dte": 8.09, "decision": "WAIT", "view": "NEUTRAL", "confidence": 69, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T13:18", "spot": 14438.25, "expiry": "2026-12-29", "dte": 8.09, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T13:23", "spot": 25586.95, "expiry": "2026-12-29", "dte": 8.09, "decision": "WAIT", "view": "NEUTRAL", "confidence": 59, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T13:23", "spot": 63111.8, "expiry": "2026-12-29", "dte": 8.09, "decision": "WAIT", "view": "BEARISH", "confidence": 45, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 63300 PE @ 594.00"]}
+{"symbol": "FINNIFTY", "time": "2026-12-21T13:23", "spot": 28512.15, "expiry": "2026-12-29", "dte": 8.09, "decision": "WAIT", "view": "NEUTRAL", "confidence": 69, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T13:23", "spot": 14437.95, "expiry": "2026-12-29", "dte": 8.09, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T13:28", "spot": 25584.1, "expiry": "2026-12-29", "dte": 8.08, "decision": "WAIT", "view": "NEUTRAL", "confidence": 60, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T13:28", "spot": 63114.9, "expiry": "2026-12-29", "dte": 8.08, "decision": "WAIT", "view": "NEUTRAL", "confidence": 56, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T13:28", "spot": 28505.0, "expiry": "2026-12-29", "dte": 8.08, "decision": "WAIT", "view": "NEUTRAL", "confidence": 69, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T13:28", "spot": 14437.0, "expiry": "2026-12-29", "dte": 8.08, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T13:33", "spot": 25585.95, "expiry": "2026-12-29", "dte": 8.08, "decision": "WAIT", "view": "NEUTRAL", "confidence": 59, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T13:33", "spot": 63110.55, "expiry": "2026-12-29", "dte": 8.08, "decision": "WAIT", "view": "NEUTRAL", "confidence": 56, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T13:33", "spot": 28509.7, "expiry": "2026-12-29", "dte": 8.08, "decision": "WAIT", "view": "NEUTRAL", "confidence": 70, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T13:33", "spot": 14436.3, "expiry": "2026-12-29", "dte": 8.08, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T13:38", "spot": 25578.15, "expiry": "2026-12-29", "dte": 8.08, "decision": "WAIT", "view": "NEUTRAL", "confidence": 62, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T13:38", "spot": 63090.95, "expiry": "2026-12-29", "dte": 8.08, "decision": "WAIT", "view": "NEUTRAL", "confidence": 55, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T13:38", "spot": 28495.75, "expiry": "2026-12-29", "dte": 8.08, "decision": "WAIT", "view": "NEUTRAL", "confidence": 69, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T13:38", "spot": 14434.4, "expiry": "2026-12-29", "dte": 8.08, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T13:43", "spot": 25579.05, "expiry": "2026-12-29", "dte": 8.07, "decision": "WAIT", "view": "NEUTRAL", "confidence": 62, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T13:43", "spot": 63140.25, "expiry": "2026-12-29", "dte": 8.07, "decision": "WAIT", "view": "NEUTRAL", "confidence": 55, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T13:43", "spot": 28501.0, "expiry": "2026-12-29", "dte": 8.07, "decision": "WAIT", "view": "NEUTRAL", "confidence": 70, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T13:43", "spot": 14436.1, "expiry": "2026-12-29", "dte": 8.07, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T13:48", "spot": 25572.2, "expiry": "2026-12-29", "dte": 8.07, "decision": "WAIT", "view": "NEUTRAL", "confidence": 62, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T13:48", "spot": 63123.05, "expiry": "2026-12-29", "dte": 8.07, "decision": "WAIT", "view": "NEUTRAL", "confidence": 55, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T13:48", "spot": 28491.9, "expiry": "2026-12-29", "dte": 8.07, "decision": "WAIT", "view": "NEUTRAL", "confidence": 66, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T13:48", "spot": 14437.85, "expiry": "2026-12-29", "dte": 8.07, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T13:53", "spot": 25564.35, "expiry": "2026-12-29", "dte": 8.07, "decision": "WAIT", "view": "NEUTRAL", "confidence": 62, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T13:53", "spot": 63099.35, "expiry": "2026-12-29", "dte": 8.07, "decision": "WAIT", "view": "NEUTRAL", "confidence": 55, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T13:53", "spot": 28482.45, "expiry": "2026-12-29", "dte": 8.07, "decision": "WAIT", "view": "NEUTRAL", "confidence": 68, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T13:53", "spot": 14436.35, "expiry": "2026-12-29", "dte": 8.07, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T13:58", "spot": 25551.95, "expiry": "2026-12-29", "dte": 8.06, "decision": "WAIT", "view": "NEUTRAL", "confidence": 63, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T13:58", "spot": 63038.6, "expiry": "2026-12-29", "dte": 8.06, "decision": "WAIT", "view": "NEUTRAL", "confidence": 55, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T13:58", "spot": 28463.7, "expiry": "2026-12-29", "dte": 8.06, "decision": "WAIT", "view": "NEUTRAL", "confidence": 63, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T13:58", "spot": 14428.15, "expiry": "2026-12-29", "dte": 8.06, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T14:03", "spot": 25567.1, "expiry": "2026-12-29", "dte": 8.06, "decision": "WAIT", "view": "NEUTRAL", "confidence": 62, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T14:03", "spot": 63080.1, "expiry": "2026-12-29", "dte": 8.06, "decision": "WAIT", "view": "NEUTRAL", "confidence": 55, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T14:03", "spot": 28481.45, "expiry": "2026-12-29", "dte": 8.06, "decision": "WAIT", "view": "NEUTRAL", "confidence": 72, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T14:03", "spot": 14435.0, "expiry": "2026-12-29", "dte": 8.06, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T14:08", "spot": 25587.45, "expiry": "2026-12-29", "dte": 8.06, "decision": "WAIT", "view": "NEUTRAL", "confidence": 60, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T14:08", "spot": 63117.0, "expiry": "2026-12-29", "dte": 8.06, "decision": "WAIT", "view": "NEUTRAL", "confidence": 55, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T14:08", "spot": 28512.0, "expiry": "2026-12-29", "dte": 8.06, "decision": "WAIT", "view": "NEUTRAL", "confidence": 71, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T14:08", "spot": 14441.05, "expiry": "2026-12-29", "dte": 8.06, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T14:13", "spot": 25570.9, "expiry": "2026-12-29", "dte": 8.05, "decision": "WAIT", "view": "NEUTRAL", "confidence": 60, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T14:13", "spot": 63094.0, "expiry": "2026-12-29", "dte": 8.05, "decision": "WAIT", "view": "NEUTRAL", "confidence": 55, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T14:13", "spot": 28495.2, "expiry": "2026-12-29", "dte": 8.05, "decision": "WAIT", "view": "NEUTRAL", "confidence": 72, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T14:13", "spot": 14438.1, "expiry": "2026-12-29", "dte": 8.05, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T14:18", "spot": 25566.95, "expiry": "2026-12-29", "dte": 8.05, "decision": "WAIT", "view": "NEUTRAL", "confidence": 60, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T14:18", "spot": 63073.3, "expiry": "2026-12-29", "dte": 8.05, "decision": "WAIT", "view": "NEUTRAL", "confidence": 55, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-21T14:18", "spot": 28490.15, "expiry": "2026-12-29", "dte": 8.05, "decision": "WAIT", "view": "NEUTRAL", "confidence": 72, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T14:18", "spot": 14434.45, "expiry": "2026-12-29", "dte": 8.05, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T14:23", "spot": 25541.9, "expiry": "2026-12-29", "dte": 8.05, "decision": "WAIT", "view": "NEUTRAL", "confidence": 61, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T14:23", "spot": 62968.75, "expiry": "2026-12-29", "dte": 8.05, "decision": "WAIT", "view": "BEARISH", "confidence": 45, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 63100 PE @ 604.40"]}
+{"symbol": "FINNIFTY", "time": "2026-12-21T14:23", "spot": 28456.25, "expiry": "2026-12-29", "dte": 8.05, "decision": "WAIT", "view": "NEUTRAL", "confidence": 65, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T14:23", "spot": 14431.05, "expiry": "2026-12-29", "dte": 8.05, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T14:28", "spot": 25545.5, "expiry": "2026-12-29", "dte": 8.04, "decision": "WAIT", "view": "NEUTRAL", "confidence": 59, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T14:28", "spot": 62936.4, "expiry": "2026-12-29", "dte": 8.04, "decision": "WAIT", "view": "BEARISH", "confidence": 45, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 63000 PE @ 572.55"]}
+{"symbol": "FINNIFTY", "time": "2026-12-21T14:28", "spot": 28447.85, "expiry": "2026-12-29", "dte": 8.04, "decision": "WAIT", "view": "NEUTRAL", "confidence": 65, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T14:28", "spot": 14426.5, "expiry": "2026-12-29", "dte": 8.04, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T14:33", "spot": 25556.15, "expiry": "2026-12-29", "dte": 8.04, "decision": "WAIT", "view": "NEUTRAL", "confidence": 58, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T14:33", "spot": 62958.25, "expiry": "2026-12-29", "dte": 8.04, "decision": "WAIT", "view": "BEARISH", "confidence": 45, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 63100 PE @ 581.50"]}
+{"symbol": "FINNIFTY", "time": "2026-12-21T14:33", "spot": 28462.6, "expiry": "2026-12-29", "dte": 8.04, "decision": "WAIT", "view": "NEUTRAL", "confidence": 65, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T14:33", "spot": 14436.95, "expiry": "2026-12-29", "dte": 8.04, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T14:38", "spot": 25550.4, "expiry": "2026-12-29", "dte": 8.04, "decision": "WAIT", "view": "NEUTRAL", "confidence": 56, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T14:38", "spot": 62952.75, "expiry": "2026-12-29", "dte": 8.04, "decision": "WAIT", "view": "BEARISH", "confidence": 45, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 63100 PE @ 590.60"]}
+{"symbol": "FINNIFTY", "time": "2026-12-21T14:38", "spot": 28454.0, "expiry": "2026-12-29", "dte": 8.04, "decision": "WAIT", "view": "NEUTRAL", "confidence": 69, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T14:38", "spot": 14430.0, "expiry": "2026-12-29", "dte": 8.04, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T14:43", "spot": 25544.35, "expiry": "2026-12-29", "dte": 8.03, "decision": "WAIT", "view": "NEUTRAL", "confidence": 56, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T14:43", "spot": 62917.7, "expiry": "2026-12-29", "dte": 8.03, "decision": "WAIT", "view": "BEARISH", "confidence": 45, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 63000 PE @ 562.40"]}
+{"symbol": "FINNIFTY", "time": "2026-12-21T14:43", "spot": 28446.9, "expiry": "2026-12-29", "dte": 8.03, "decision": "WAIT", "view": "NEUTRAL", "confidence": 69, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T14:43", "spot": 14423.9, "expiry": "2026-12-29", "dte": 8.03, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T14:48", "spot": 25537.45, "expiry": "2026-12-29", "dte": 8.03, "decision": "WAIT", "view": "NEUTRAL", "confidence": 56, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T14:48", "spot": 62917.2, "expiry": "2026-12-29", "dte": 8.03, "decision": "WAIT", "view": "BEARISH", "confidence": 45, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 63000 PE @ 560.95"]}
+{"symbol": "FINNIFTY", "time": "2026-12-21T14:48", "spot": 28444.15, "expiry": "2026-12-29", "dte": 8.03, "decision": "WAIT", "view": "NEUTRAL", "confidence": 67, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T14:48", "spot": 14417.75, "expiry": "2026-12-29", "dte": 8.03, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T14:53", "spot": 25550.1, "expiry": "2026-12-29", "dte": 8.03, "decision": "WAIT", "view": "NEUTRAL", "confidence": 55, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T14:53", "spot": 62944.95, "expiry": "2026-12-29", "dte": 8.03, "decision": "WAIT", "view": "BEARISH", "confidence": 45, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 63100 PE @ 578.65"]}
+{"symbol": "FINNIFTY", "time": "2026-12-21T14:53", "spot": 28456.3, "expiry": "2026-12-29", "dte": 8.03, "decision": "WAIT", "view": "NEUTRAL", "confidence": 62, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T14:53", "spot": 14428.2, "expiry": "2026-12-29", "dte": 8.03, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T14:58", "spot": 25548.65, "expiry": "2026-12-29", "dte": 8.02, "decision": "WAIT", "view": "NEUTRAL", "confidence": 55, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T14:58", "spot": 62938.25, "expiry": "2026-12-29", "dte": 8.02, "decision": "WAIT", "view": "BEARISH", "confidence": 45, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 63100 PE @ 578.60"]}
+{"symbol": "FINNIFTY", "time": "2026-12-21T14:58", "spot": 28454.8, "expiry": "2026-12-29", "dte": 8.02, "decision": "WAIT", "view": "NEUTRAL", "confidence": 61, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T14:58", "spot": 14427.25, "expiry": "2026-12-29", "dte": 8.02, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T15:03", "spot": 25548.65, "expiry": "2026-12-29", "dte": 8.02, "decision": "WAIT", "view": "NEUTRAL", "confidence": 55, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T15:03", "spot": 62938.25, "expiry": "2026-12-29", "dte": 8.02, "decision": "WAIT", "view": "BEARISH", "confidence": 45, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 63100 PE @ 578.60"]}
+{"symbol": "FINNIFTY", "time": "2026-12-21T15:03", "spot": 28454.8, "expiry": "2026-12-29", "dte": 8.02, "decision": "WAIT", "view": "NEUTRAL", "confidence": 70, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T15:03", "spot": 14427.25, "expiry": "2026-12-29", "dte": 8.02, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T15:08", "spot": 25559.75, "expiry": "2026-12-29", "dte": 8.01, "decision": "WAIT", "view": "NEUTRAL", "confidence": 53, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T15:08", "spot": 62955.45, "expiry": "2026-12-29", "dte": 8.01, "decision": "WAIT", "view": "BEARISH", "confidence": 45, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 63100 PE @ 577.30"]}
+{"symbol": "FINNIFTY", "time": "2026-12-21T15:08", "spot": 28466.1, "expiry": "2026-12-29", "dte": 8.01, "decision": "WAIT", "view": "NEUTRAL", "confidence": 68, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T15:08", "spot": 14437.25, "expiry": "2026-12-29", "dte": 8.01, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T15:13", "spot": 25550.15, "expiry": "2026-12-29", "dte": 8.01, "decision": "WAIT", "view": "NEUTRAL", "confidence": 54, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T15:13", "spot": 62939.6, "expiry": "2026-12-29", "dte": 8.01, "decision": "WAIT", "view": "BEARISH", "confidence": 45, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 63100 PE @ 587.60"]}
+{"symbol": "FINNIFTY", "time": "2026-12-21T15:13", "spot": 28464.2, "expiry": "2026-12-29", "dte": 8.01, "decision": "WAIT", "view": "NEUTRAL", "confidence": 72, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T15:13", "spot": 14426.55, "expiry": "2026-12-29", "dte": 8.01, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T15:18", "spot": 25539.5, "expiry": "2026-12-29", "dte": 8.01, "decision": "WAIT", "view": "NEUTRAL", "confidence": 54, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T15:18", "spot": 62899.4, "expiry": "2026-12-29", "dte": 8.01, "decision": "WAIT", "view": "BEARISH", "confidence": 45, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 63000 PE @ 567.40"]}
+{"symbol": "FINNIFTY", "time": "2026-12-21T15:18", "spot": 28442.6, "expiry": "2026-12-29", "dte": 8.01, "decision": "WAIT", "view": "NEUTRAL", "confidence": 60, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T15:18", "spot": 14414.65, "expiry": "2026-12-29", "dte": 8.01, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T15:23", "spot": 25543.8, "expiry": "2026-12-29", "dte": 8.0, "decision": "WAIT", "view": "NEUTRAL", "confidence": 54, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T15:23", "spot": 62899.1, "expiry": "2026-12-29", "dte": 8.0, "decision": "WAIT", "view": "BEARISH", "confidence": 45, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 63100 PE @ 603.70"]}
+{"symbol": "FINNIFTY", "time": "2026-12-21T15:23", "spot": 28440.95, "expiry": "2026-12-29", "dte": 8.0, "decision": "WAIT", "view": "NEUTRAL", "confidence": 61, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T15:23", "spot": 14421.5, "expiry": "2026-12-29", "dte": 8.0, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-21T15:33", "spot": 25553.7, "expiry": "2026-12-29", "dte": 8.0, "decision": "WAIT", "view": "NEUTRAL", "confidence": 53, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-21T15:33", "spot": 62923.5, "expiry": "2026-12-29", "dte": 8.0, "decision": "WAIT", "view": "BEARISH", "confidence": 49, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 63100 PE @ 601.40"]}
+{"symbol": "FINNIFTY", "time": "2026-12-21T15:33", "spot": 28450.5, "expiry": "2026-12-29", "dte": 8.0, "decision": "WAIT", "view": "NEUTRAL", "confidence": 57, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-21T15:33", "spot": 14429.85, "expiry": "2026-12-29", "dte": 8.0, "decision": "WAIT", "view": "BEARISH", "confidence": 92, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-22T15:30", "spot": 25450.05, "expiry": "2026-12-29", "dte": 7.0, "decision": "WAIT", "view": "NEUTRAL", "confidence": 42, "vol": "LOW"}
+{"symbol": "BANKNIFTY", "time": "2026-12-22T15:30", "spot": 62706.5, "expiry": "2026-12-29", "dte": 7.0, "decision": "WAIT", "view": "NEUTRAL", "confidence": 49, "vol": "LOW"}
+{"symbol": "FINNIFTY", "time": "2026-12-22T15:30", "spot": 28256.6, "expiry": "2026-12-29", "dte": 7.0, "decision": "WAIT", "view": "BEARISH", "confidence": 52, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-22T15:30", "spot": 14259.0, "expiry": "2026-12-29", "dte": 7.0, "decision": "WAIT", "view": "BEARISH", "confidence": 86, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-23T15:18", "spot": 25444.05, "expiry": "2026-12-29", "dte": 6.01, "decision": "TRADE", "view": "BULLISH", "confidence": 64, "vol": "LOW", "strategy": "LONG_CE", "legs": ["BUY 25500 CE @ 130.45"]}
+{"symbol": "BANKNIFTY", "time": "2026-12-23T15:18", "spot": 62819.4, "expiry": "2026-12-29", "dte": 6.01, "decision": "TRADE", "view": "BULLISH", "confidence": 67, "vol": "LOW", "strategy": "LONG_CE", "legs": ["BUY 62900 CE @ 441.75"]}
+{"symbol": "FINNIFTY", "time": "2026-12-23T15:18", "spot": 28312.65, "expiry": "2026-12-29", "dte": 6.01, "decision": "WAIT", "view": "NEUTRAL", "confidence": 89, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-23T15:18", "spot": 14245.05, "expiry": "2026-12-29", "dte": 6.01, "decision": "WAIT", "view": "BEARISH", "confidence": 75, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-23T22:25", "spot": 25526.0, "expiry": "2026-12-29", "dte": 5.71, "decision": "TRADE", "view": "BULLISH", "confidence": 65, "vol": "LOW", "strategy": "LONG_CE", "legs": ["BUY 25500 CE @ 138.55"]}
+{"symbol": "BANKNIFTY", "time": "2026-12-23T22:25", "spot": 62990.5, "expiry": "2026-12-29", "dte": 5.71, "decision": "TRADE", "view": "BULLISH", "confidence": 67, "vol": "LOW", "strategy": "LONG_CE", "legs": ["BUY 63000 CE @ 400.85"]}
+{"symbol": "FINNIFTY", "time": "2026-12-23T22:25", "spot": 28378.75, "expiry": "2026-12-29", "dte": 5.71, "decision": "WAIT", "view": "NEUTRAL", "confidence": 69, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-23T22:25", "spot": 14300.5, "expiry": "2026-12-29", "dte": 5.71, "decision": "WAIT", "view": "BEARISH", "confidence": 74, "vol": "LOW"}
+{"symbol": "NIFTY", "time": "2026-12-24T15:35", "spot": 25263.65, "expiry": "2026-12-29", "dte": 5.0, "decision": "WAIT", "view": "BEARISH", "confidence": 52, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 25300 PE @ 111.45"]}
+{"symbol": "BANKNIFTY", "time": "2026-12-24T15:35", "spot": 62914.75, "expiry": "2026-12-29", "dte": 5.0, "decision": "TRADE", "view": "BULLISH", "confidence": 65, "vol": "LOW", "strategy": "LONG_CE", "legs": ["BUY 63000 CE @ 329.25"]}
+{"symbol": "FINNIFTY", "time": "2026-12-24T15:35", "spot": 28250.15, "expiry": "2026-12-29", "dte": 5.0, "decision": "WAIT", "view": "NEUTRAL", "confidence": 89, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-24T15:35", "spot": 14178.4, "expiry": "2026-12-29", "dte": 5.0, "decision": "TRADE", "view": "BEARISH", "confidence": 89, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 14200 PE @ 66.80"]}
+{"symbol": "NIFTY", "time": "2026-12-25T15:42", "spot": 25280.4, "expiry": "2026-12-29", "dte": 3.99, "decision": "WAIT", "view": "BEARISH", "confidence": 52, "vol": "LOW", "strategy": "LONG_PE", "legs": ["BUY 25250 PE @ 95.35"]}
+{"symbol": "BANKNIFTY", "time": "2026-12-25T15:42", "spot": 62977.1, "expiry": "2026-12-29", "dte": 3.99, "decision": "TRADE", "view": "BULLISH", "confidence": 64, "vol": "LOW", "strategy": "LONG_CE", "legs": ["BUY 62900 CE @ 333.00"]}
+{"symbol": "FINNIFTY", "time": "2026-12-25T15:42", "spot": 28273.35, "expiry": "2026-12-29", "dte": 3.99, "decision": "WAIT", "view": "NEUTRAL", "confidence": 63, "vol": "LOW"}
+{"symbol": "MIDCPNIFTY", "time": "2026-12-25T15:42", "spot": 14182.95, "expiry": "2026-12-29", "dte": 3.99, "decision": "WAIT", "view": "BEARISH", "confidence": 91, "vol": "LOW"}
